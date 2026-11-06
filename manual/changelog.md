@@ -4,6 +4,8 @@
 
 Fixed map editor crashing if the mod adds or removes an NPC sprite. ([Alex](https://starhaven.dev/bates64.com))
 
+Fixed the game not resuming where it was after a rebuild if the debug menu is turned off. ([Alex](https://starhaven.dev/bates64.com))
+
 ## 2026-11-06.1
 
 Fixed Star Rod on Linux, where its map and sprite editors failed to start. ([Alex](https://starhaven.dev/bates64.com))
