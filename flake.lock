@@ -110,16 +110,16 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1794088770,
-        "narHash": "sha256-lEQV1fy6PaVS7hdgC+ONxKWe1Zja5/Wt7/Hr9TpKIgA=",
+        "lastModified": 1796862347,
+        "narHash": "sha256-TTfsZXh6xzC/LWtJtAi5VMHqH7UkUkUa+hPQyoC+wic=",
         "ref": "refs/heads/main",
-        "rev": "c5f55b209319484a257fc8bc8e5e26dab764c209",
-        "revCount": 190,
+        "rev": "7f14e5470a8f194a302443988e849ff0eb62c343",
+        "revCount": 191,
         "type": "git",
         "url": "https://tangled.org/starhaven.dev/star-rod"
       },
       "original": {
-        "rev": "c5f55b209319484a257fc8bc8e5e26dab764c209",
+        "rev": "7f14e5470a8f194a302443988e849ff0eb62c343",
         "type": "git",
         "url": "https://tangled.org/starhaven.dev/star-rod"
       }
