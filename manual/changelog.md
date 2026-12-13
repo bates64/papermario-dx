@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Fixed text on the crash screen running off the edge. Long text wraps onto the next line. ([Alex](https://starhaven.dev/bates64.com))
+
+The build fails with an error, instead of a warning, when C code uses an incompatible pointer type. To fix it, change the type or add a cast. ([Alex](https://starhaven.dev/bates64.com))
+
 ## 2026-11-06.2
 
 Fixed map editor crashing if the mod adds or removes an NPC sprite. ([Alex](https://starhaven.dev/bates64.com))
