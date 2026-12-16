@@ -10,7 +10,7 @@
     # Not `follows`-ed to our nixpkgs: star-rod builds its jar with its own
     # pinned nixpkgs/Gradle, since its offline dependency resolution
     # (gradle/verification-metadata.xml) is pinned to that exact Gradle version.
-    star-rod.url = "git+https://tangled.org/starhaven.dev/star-rod?rev=7f14e5470a8f194a302443988e849ff0eb62c343";
+    star-rod.url = "git+https://tangled.org/starhaven.dev/star-rod?rev=eedea3fa603bfaa11baecfeaa737e9218128b3eb";
   };
   nixConfig = {
     extra-substituters = [

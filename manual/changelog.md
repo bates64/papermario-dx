@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Player sprites are editable with Diorama64. ([Alex](https://starhaven.dev/bates64.com))
+
 Fixed text on the crash screen running off the edge. Long text wraps onto the next line. ([Alex](https://starhaven.dev/bates64.com))
 
 The build fails with an error, instead of a warning, when C code uses an incompatible pointer type. To fix it, change the type or add a cast. ([Alex](https://starhaven.dev/bates64.com))
