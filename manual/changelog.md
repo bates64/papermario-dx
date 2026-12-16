@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2026-12-16
+
 Player sprites are editable with Diorama64. ([Alex](https://starhaven.dev/bates64.com))
 
 Fixed text on the crash screen running off the edge. Long text wraps onto the next line. ([Alex](https://starhaven.dev/bates64.com))
