@@ -1,10 +1,8 @@
 # Builds every platform's toolchain on this one Linux host and publishes them
 # to S3, where the download scripts find them (see tools/index_toolchains.sh).
 # The Windows and macOS toolchains are cross-compiled. The x86_64 Linux one
-# builds under this host's x86_64 emulation, except for Star Rod's jar, which
-# is the same on every system and so built natively. The clangd index, which
-# takes far longer, is published for releases only (see
-# publish-clangd-index.yaml).
+# builds on nixbuild.net. The clangd index, which takes far longer, is
+# published for releases only (see publish-clangd-index.yaml).
 #
 # Each step skips itself outside dx's own repository, such as in a mod, which
 # carries dx's history and so this workflow.
@@ -24,6 +22,7 @@ dependencies:
     - nix
     - attic-client
     - awscli2
+    - openssh
     - git
     - bash
     - coreutils
@@ -63,6 +62,18 @@ steps:
       attic login spindle https://spindle-nix-cache.starhaven.dev "$ATTIC_TOKEN"
       attic watch-store spindle:papermario-dx &
 
+      grep -q '^root:' /etc/passwd || echo 'root:x:0:0::/root:/bin/sh' >> /etc/passwd
+      mkdir -p ~/.ssh
+      install -m 600 /dev/null ~/.ssh/nixbuild_key
+      printf '%s\n' "$NIXBUILD_SSH_KEY" > ~/.ssh/nixbuild_key
+      echo 'eu.nixbuild.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPIQCZc54poJ8vqawd8TraNryQeJnvH1eLpIDgbiqymM' > ~/.ssh/known_hosts
+      cat > ~/.ssh/config <<EOF
+      Host eu.nixbuild.net
+        ServerAliveInterval 60
+        IdentityFile $HOME/.ssh/nixbuild_key
+      EOF
+      export NIX_SSHOPTS="-F $HOME/.ssh/config -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+
       export S3_ENDPOINT="https://fsn1.your-objectstorage.com"
 
       nix build .#unix-toolchain --out-link result-linux-aarch64
@@ -76,7 +87,10 @@ steps:
         tools/publish_toolchain.sh "result-macos-$arch/papermario-dx-macos-$arch.tar.xz" "macos-$arch.tar.xz" tar.xz
       done
 
-      nix build .#packages.x86_64-linux.unix-toolchain-with-aarch64-jar --out-link result-linux-x86_64
+      # --max-jobs 0 builds nothing on this host, which would emulate x86_64.
+      nix build .#packages.x86_64-linux.unix-toolchain-with-aarch64-jar --out-link result-linux-x86_64 \
+        --max-jobs 0 --builders-use-substitutes \
+        --builders "ssh-ng://eu.nixbuild.net x86_64-linux,aarch64-linux - 100 1 big-parallel"
       tools/publish_toolchain.sh result-linux-x86_64/papermario-dx-linux-x86_64.tar.xz linux-x86_64.tar.xz tar.xz
 
       # watch-store is killed when this step ends, which can be before it has
