@@ -209,11 +209,6 @@ def _walk_source_file_list():
 PIGMENT64 = "pigment64"
 CRUNCH64 = "crunch64"
 
-RUST_TOOLS = [
-    (PIGMENT64, "pigment64", "0.4.2"),
-    (CRUNCH64, "crunch64-cli", "0.3.1"),
-]
-
 
 def posix(path) -> str:
     """Return path as string with forward slashes for cross-platform build.ninja compatibility."""
@@ -2854,37 +2849,6 @@ if __name__ == "__main__":
                 # does not rebuild it until hitting its 100-try dirty limit.
                 os.utime(build_ninja, None)
                 exit(0)
-
-    version_err_msg = ""
-    missing_tools = []
-    version_old_tools = []
-    for tool, crate_name, req_version in RUST_TOOLS:
-        try:
-            version = exec_shell([tool, "--version"]).split(" ")[1].strip()
-
-            if version < req_version:
-                version_err_msg += f"error: {tool} version {req_version} or newer is required, system version is {version}"
-                version_old_tools.append(crate_name)
-        except (FileNotFoundError, PermissionError):
-            missing_tools.append(crate_name)
-
-    if version_old_tools or missing_tools:
-        if version_err_msg:
-            print(version_err_msg)
-        if missing_tools:
-            print(
-                f"error: cannot find required Rust tool(s): {', '.join(missing_tools)}"
-            )
-        print()
-        print(
-            "To install/update dependencies, obtain cargo:\n\tcurl https://sh.rustup.rs -sSf | sh"
-        )
-        print(f"and then run:")
-        for tool in missing_tools:
-            print(f"\tcargo install {tool}")
-        for tool in version_old_tools:
-            print(f"\tcargo install {tool}")
-        exit(1)
 
     # default version behaviour is to only do those that exist
     if len(args.version) > 0:
