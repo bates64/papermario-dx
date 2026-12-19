@@ -86,19 +86,28 @@ if exist "%DX_DIR%\windows-hash" (
     if exist "%TOOLCHAIN_DIR%" set "NEED_DOWNLOAD=1"
 )
 
+set "NEW_TOOLCHAIN_DIR=%DX_DIR%\papermario-dx-windows"
+set "OLD_TOOLCHAIN_DIR=%DX_DIR%\windows-old"
+for %%I in ("%TOOLCHAIN_DIR%") do set "BLOCKED=Error: antivirus might be blocking the toolchain in %%~fI. Allow it in your antivirus, then build again."
+
+rem Antivirus can quarantine a program from the toolchain, which a fresh copy
+rem replaces. One that's there but won't run is still being blocked.
+if "%NEED_DOWNLOAD%"=="0" (
+    if not exist "%TOOLCHAIN_DIR%\bin\pigment64.exe" set "NEED_DOWNLOAD=1"
+    if not exist "%TOOLCHAIN_DIR%\bin\crunch64.exe" set "NEED_DOWNLOAD=1"
+)
+if "%NEED_DOWNLOAD%"=="0" (
+    "%TOOLCHAIN_DIR%\bin\pigment64.exe" --version >nul 2>nul && "%TOOLCHAIN_DIR%\bin\crunch64.exe" --version >nul 2>nul || (
+        echo !BLOCKED!
+        exit /b 1
+    )
+)
+
 if "%NEED_DOWNLOAD%"=="1" (
     echo Downloading toolchain for commit %COMMIT%...
 
-    rem Clean up old toolchain. The sccache server outlives the build and holds
-    rem its exe open, which would stop the directory from being deleted.
-    if exist "%TOOLCHAIN_DIR%\bin\sccache.exe" "%TOOLCHAIN_DIR%\bin\sccache.exe" --stop-server >nul 2>nul
-    if exist "%TOOLCHAIN_DIR%" rmdir /s /q "%TOOLCHAIN_DIR%"
-    if exist "%TOOLCHAIN_DIR%" (
-        echo Error: could not delete the old toolchain at %TOOLCHAIN_DIR%.
-        echo Close any programs using it, such as a running build, and try again.
-        exit /b 1
-    )
     if exist "%TOOLCHAIN_ZIP%" del "%TOOLCHAIN_ZIP%"
+    if exist "%NEW_TOOLCHAIN_DIR%" rmdir /s /q "%NEW_TOOLCHAIN_DIR%" 2>nul
 
     rem Download from S3
     set "URL=%S3_BASE%/toolchains/%HASH%.zip"
@@ -130,22 +139,54 @@ if "%NEED_DOWNLOAD%"=="1" (
             exit /b 1
         )
     )
+
+    rem Move the old toolchain aside, which fails without changing anything
+    rem while a program has one of its files open, where deleting it would
+    rem leave it half deleted. The swap happens once the new toolchain is ready,
+    rem so a program killed for holding the old one, such as an editor's clangd,
+    rem restarts on the new one. ping waits about a second and, unlike timeout,
+    rem works without a console.
+    if exist "%TOOLCHAIN_DIR%\bin\sccache.exe" "%TOOLCHAIN_DIR%\bin\sccache.exe" --stop-server >nul 2>nul
+    if exist "%OLD_TOOLCHAIN_DIR%" rmdir /s /q "%OLD_TOOLCHAIN_DIR%" 2>nul
+    for /l %%N in (1,1,5) do (
+        if exist "%TOOLCHAIN_DIR%" (
+            ren "%TOOLCHAIN_DIR%" windows-old 2>nul
+            if exist "%TOOLCHAIN_DIR%" ping -n 2 127.0.0.1 >nul
+        )
+    )
+    if exist "%TOOLCHAIN_DIR%" (
+        powershell -NoProfile -Command "$dir = [IO.Path]::GetFullPath($env:TOOLCHAIN_DIR) + '\'; Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($dir, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force" >nul 2>nul
+        ping -n 2 127.0.0.1 >nul
+        ren "%TOOLCHAIN_DIR%" windows-old 2>nul
+    )
+    if exist "%TOOLCHAIN_DIR%" (
+        rmdir /s /q "%NEW_TOOLCHAIN_DIR%" 2>nul
+        echo !BLOCKED!
+        exit /b 1
+    )
+
     rem Antivirus and sync tools briefly hold newly extracted files open, which
-    rem makes renaming the directory fail, so retry for a few seconds. ping
-    rem waits about a second and, unlike timeout, works without a console.
+    rem makes renaming the directory fail, so retry for a few seconds.
     for /l %%N in (1,1,10) do (
-        if exist "%DX_DIR%\papermario-dx-windows" (
-            ren "%DX_DIR%\papermario-dx-windows" windows 2>nul
-            if exist "%DX_DIR%\papermario-dx-windows" ping -n 2 127.0.0.1 >nul
+        if exist "%NEW_TOOLCHAIN_DIR%" (
+            ren "%NEW_TOOLCHAIN_DIR%" windows 2>nul
+            if exist "%NEW_TOOLCHAIN_DIR%" ping -n 2 127.0.0.1 >nul
         )
     )
     if not exist "%TOOLCHAIN_DIR%" (
-        echo Error: could not rename %DX_DIR%\papermario-dx-windows to windows.
+        echo Error: could not rename %NEW_TOOLCHAIN_DIR% to windows.
         echo Another program, such as antivirus or OneDrive, might be using it. Try again in a minute.
+        if exist "%OLD_TOOLCHAIN_DIR%" ren "%OLD_TOOLCHAIN_DIR%" windows
         exit /b 1
     )
     del "%TOOLCHAIN_ZIP%"
+    if exist "%OLD_TOOLCHAIN_DIR%" rmdir /s /q "%OLD_TOOLCHAIN_DIR%"
 
     rem Record the content hash so we can detect updates
     echo %HASH%> "%DX_DIR%\windows-hash"
+
+    "%TOOLCHAIN_DIR%\bin\pigment64.exe" --version >nul 2>nul && "%TOOLCHAIN_DIR%\bin\crunch64.exe" --version >nul 2>nul || (
+        echo !BLOCKED!
+        exit /b 1
+    )
 )

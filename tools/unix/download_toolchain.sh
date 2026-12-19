@@ -78,9 +78,9 @@ fi
 HASH=$(awk -v commit="$COMMIT" -v key="$PLATFORM.tar.xz" '$1 == "commit" && $2 == commit && $3 == key { print $4; exit }' "$INDEX")
 
 NEED_DOWNLOAD=0
-if [ ! -x "$TOOLCHAIN_DIR/bin/mips-linux-gnu-gcc" ]; then
-  NEED_DOWNLOAD=1
-fi
+for program in mips-linux-gnu-gcc pigment64 crunch64; do
+  [ -x "$TOOLCHAIN_DIR/bin/$program" ] || NEED_DOWNLOAD=1
+done
 if [ -f "$HASH_FILE" ]; then
   [ "$(cat "$HASH_FILE")" != "$HASH" ] && NEED_DOWNLOAD=1
 elif [ -d "$TOOLCHAIN_DIR" ]; then
