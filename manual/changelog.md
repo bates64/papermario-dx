@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2026-12-19
+
 Fixed issues with downloading the toolchain on Windows. A build no longer fails over and over when another program, such as clangd or Star Rod, is using the old toolchain, and it says when antivirus might be blocking the toolchain instead of asking you to install Rust. ([Alex](https://starhaven.dev/bates64.com))
 
 ## 2026-12-16
