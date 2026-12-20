@@ -679,6 +679,29 @@ typedef b32 (*EvtPredicateF6Func)(f32, f32, f32, f32, f32, f32);
 /// Gets the fixed-point `Float(...)` value at the given offset and stores it without consuming it.
 #define FBufPeek(VAR, OFFSET)               EVT_CMD(EVT_OP_FBUF_PEEK, VAR, OFFSET),
 
+#ifdef __cplusplus
+#define EVT_MEM_TYPEOF(VALUE) evt_mem_type<std::remove_cvref_t<decltype(VALUE)>>()
+
+extern "C++" template <typename T> consteval s32 evt_mem_type() {
+    if constexpr (std::is_same_v<T, u8>) {
+        return EVT_MEM_U8;
+    } else if constexpr (std::is_same_v<T, s8>) {
+        return EVT_MEM_S8;
+    } else if constexpr (std::is_same_v<T, u16>) {
+        return EVT_MEM_U16;
+    } else if constexpr (std::is_same_v<T, s16>) {
+        return EVT_MEM_S16;
+    } else if constexpr (std::is_same_v<T, u32>) {
+        return EVT_MEM_U32;
+    } else if constexpr (std::is_same_v<T, s32>) {
+        return EVT_MEM_S32;
+    } else if constexpr (std::is_same_v<T, f32>) {
+        return EVT_MEM_F32;
+    } else {
+        static_assert(sizeof(T) == 0, "EVT memory commands take u8, s8, u16, s16, u32, s32, or f32");
+    }
+}
+#else
 #define EVT_MEM_TYPEOF(VALUE) _Generic((VALUE), \
     u8: EVT_MEM_U8,   \
     s8: EVT_MEM_S8,   \
@@ -687,6 +710,7 @@ typedef b32 (*EvtPredicateF6Func)(f32, f32, f32, f32, f32, f32);
     u32: EVT_MEM_U32, \
     s32: EVT_MEM_S32, \
     f32: EVT_MEM_F32)
+#endif
 
 /// Reads a typed value from a C lvalue into an EVT variable.
 /// The address is taken implicitly and must refer to readable memory. No bounds checking is performed.
