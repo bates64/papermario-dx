@@ -747,6 +747,13 @@ def write_ninja_rules(
     )
 
     ninja.rule(
+        "story_progress_names",
+        description="Generating story progress names",
+        command=f"$python {BUILD_TOOLS}/story_progress_names.py $in $out",
+        restat=True,
+    )
+
+    ninja.rule(
         "debug_music_catalog",
         description="Generating debug music catalog",
         command=f"$python {BUILD_TOOLS}/debug_music_catalog.py $in $out",
@@ -1158,6 +1165,12 @@ class Configure:
             [audio_dir / "song_ids.h"],
             "debug_music_catalog",
             implicit_deps=[BUILD_TOOLS / "debug_music_catalog.py"],
+        )
+        build(
+            self.build_path() / "include" / "story_progress_names.h",
+            [ROOT / "src" / "enums.h"],
+            "story_progress_names",
+            implicit_deps=[BUILD_TOOLS / "story_progress_names.py"],
         )
         audio_obj = self.build_path() / version_assets / "audio.sbn.o"
         build(audio_obj, [audio_sbn], "bin")
