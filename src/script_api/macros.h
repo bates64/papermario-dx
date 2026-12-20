@@ -396,7 +396,7 @@ typedef b32 (*EvtPredicateF6Func)(f32, f32, f32, f32, f32, f32);
 /// Marks this point in the script as a Goto target.
 ///
 /// `LABEL_ID` may be an integer constant outside the EVT expression range, or
-/// a pointer to an identifier-style string such as `"Resume"` or `Ref(sym)`.
+/// a pointer to an identifier-style string such as `"Resume"` or `&sym`.
 #define Label(LABEL_ID)                     EVT_CMD(EVT_OP_LABEL, LABEL_ID),
 
 /// Moves execution to the given label.
@@ -690,21 +690,21 @@ typedef b32 (*EvtPredicateF6Func)(f32, f32, f32, f32, f32, f32);
 
 /// Reads a typed value from a C lvalue into an EVT variable.
 /// The address is taken implicitly and must refer to readable memory. No bounds checking is performed.
-#define MemGet(OUT_VAR, SOURCE)              EVT_CMD(EVT_OP_MEM_GET, EVT_MEM_TYPEOF(SOURCE), OUT_VAR, Ref(SOURCE), 0),
+#define MemGet(OUT_VAR, SOURCE)              EVT_CMD(EVT_OP_MEM_GET, EVT_MEM_TYPEOF(SOURCE), OUT_VAR, &(SOURCE), 0),
 
 /// Writes an EVT value to a typed C lvalue.
 /// The address is taken implicitly and must refer to writable memory. No bounds checking is performed.
-#define MemSet(DESTINATION, VALUE)           EVT_CMD(EVT_OP_MEM_SET, EVT_MEM_TYPEOF(DESTINATION), Ref(DESTINATION), 0, VALUE),
+#define MemSet(DESTINATION, VALUE)           EVT_CMD(EVT_OP_MEM_SET, EVT_MEM_TYPEOF(DESTINATION), &(DESTINATION), 0, VALUE),
 
 /// Reads a typed array element using an index evaluated when the script runs.
 /// The array must be a link-time-addressable C array, not a pointer stored in an EVT variable.
 #define MemGetIndex(OUT_VAR, SOURCE_ARRAY, INDEX) \
-                                            EVT_CMD(EVT_OP_MEM_GET, EVT_MEM_TYPEOF((SOURCE_ARRAY)[0]), OUT_VAR, Ref((SOURCE_ARRAY)[0]), INDEX),
+                                            EVT_CMD(EVT_OP_MEM_GET, EVT_MEM_TYPEOF((SOURCE_ARRAY)[0]), OUT_VAR, &(SOURCE_ARRAY)[0], INDEX),
 
 /// Writes a typed array element using an index evaluated when the script runs.
 /// The array must be a link-time-addressable C array, not a pointer stored in an EVT variable.
 #define MemSetIndex(DESTINATION_ARRAY, INDEX, VALUE) \
-                                            EVT_CMD(EVT_OP_MEM_SET, EVT_MEM_TYPEOF((DESTINATION_ARRAY)[0]), Ref((DESTINATION_ARRAY)[0]), INDEX, VALUE),
+                                            EVT_CMD(EVT_OP_MEM_SET, EVT_MEM_TYPEOF((DESTINATION_ARRAY)[0]), &(DESTINATION_ARRAY)[0], INDEX, VALUE),
 
 /// Loads an s32 array pointer into the current script for use with `ArrayVar(INDEX)`.
 #define UseArray(INT_PTR)                   EVT_CMD(EVT_OP_USE_ARRAY, INT_PTR),
@@ -990,7 +990,7 @@ typedef b32 (*EvtPredicateF6Func)(f32, f32, f32, f32, f32, f32);
 #define DebugPrintVar(VAR)                  EVT_CMD(EVT_OP_DEBUG_PRINT_VAR, VAR),
 
 /// Halt execution after this command
-#define BreakPoint(TEXT)                    EVT_CMD(EVT_OP_DEBUG_BREAKPOINT, Ref(TEXT)),
+#define BreakPoint(TEXT)                    EVT_CMD(EVT_OP_DEBUG_BREAKPOINT, TEXT),
 
 /****** BACKWARD COMPATIBILITY FOR RENAMES ****************************************************************************/
 
