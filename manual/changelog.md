@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2026-12-22
+
 **Set Story Byte** on the debug menu shows story progress names. ([Alex](https://starhaven.dev/bates64.com))
 
 EVT script commands such as `MemGet` and `MemSet` work in C++. ([Alex](https://starhaven.dev/bates64.com))
