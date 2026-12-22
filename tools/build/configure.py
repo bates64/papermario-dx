@@ -1804,9 +1804,6 @@ class Configure:
             )
         if "gcc" in parts:
             cflags += " -Wno-pointer-sign"
-        # Effects are TLB mapped, so they must not call memset and friends.
-        if "effects" in parts:
-            cflags += " -fno-tree-loop-distribute-patterns"
         if non_matching or segment not in ("main", "engine1", "engine2"):
             cflags += " -fno-common"
         return cflags.strip()
