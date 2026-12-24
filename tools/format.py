@@ -217,69 +217,78 @@ def collect_block(lines: list[str], start: int) -> tuple[list[str], int]:
 
 
 # ---------------------------------------------------------------------------
-# Protection: wrap blocks with // clang-format off/on
+# Protection: hide blocks from clang-format
 # ---------------------------------------------------------------------------
 
-def protect_blocks(source: str) -> str:
-    """Insert // clang-format off/on around EvtScript blocks, initializer lists,
-    matrices written as grids, whole definitions of macros whose parameters
-    start on the next line, and struct bodies that show nesting after their
-    offset comments."""
+PLACEHOLDER_RE = re.compile(r"^\s*(?:} )?FORMAT_PROTECTED_BLOCK_(\d+);$")
+
+
+def protected_block_end(lines: list[str], start: int) -> int | None:
+    """The last line of the block to protect that opens on line start, if one does."""
+    line = lines[start]
+    if EVT_SINGLE_LINE_RE.match(line):
+        return None
+    last = len(lines) - 1
+    if MACRO_PARAMS_OPEN_RE.match(line):
+        end = start
+        while end < last and lines[end].rstrip().endswith("\\"):
+            end += 1
+        return end
+    if RDP_MATRIX_OPEN_RE.match(line):
+        end = start + 1
+        while end < last and not lines[end].lstrip().startswith(")"):
+            end += 1
+        return min(end, last)
+    is_struct = STRUCT_OPEN_RE.match(line)
+    if INIT_OPEN_RE.match(line) or is_struct:
+        body, end = collect_block(lines, start + 1)
+        if is_struct and not any(NESTED_AFTER_OFFSET_RE.match(l) for l in body):
+            return None
+        return min(end, last)
+    return None
+
+
+def protect_blocks(source: str) -> tuple[str, list[str]]:
+    """Replace EvtScript blocks, initializer lists, matrices written as grids,
+    whole definitions of macros whose parameters start on the next line, and
+    struct bodies that show nesting after their offset comments with
+    placeholders. Returns the new source and the blocks, for restore_blocks.
+
+    Wrapping them in clang-format off comments would keep them as written too,
+    but clang-format would still parse them, which takes most of its time."""
     lines = source.split("\n")
     result = []
+    blocks = []
     i = 0
     while i < len(lines):
-        line = lines[i]
-        if EVT_SINGLE_LINE_RE.match(line):
-            result.append(line)
+        end = protected_block_end(lines, i)
+        if end is None:
+            result.append(lines[i])
             i += 1
             continue
-        if MACRO_PARAMS_OPEN_RE.match(line):
-            end = i
-            while end + 1 < len(lines) and lines[end].rstrip().endswith("\\"):
-                end += 1
-            result.append("// clang-format off")
-            result.extend(lines[i : end + 1])
-            result.append("// clang-format on")
-            i = end + 1
-            continue
-        if RDP_MATRIX_OPEN_RE.match(line):
-            end = i + 1
-            while end < len(lines) and not lines[end].lstrip().startswith(")"):
-                end += 1
-            result.append("// clang-format off")
-            result.extend(lines[i : end + 1])
-            result.append("// clang-format on")
-            i = end + 1
-            continue
-        is_struct = STRUCT_OPEN_RE.match(line)
-        if INIT_OPEN_RE.match(line) or is_struct:
-            body, end = collect_block(lines, i + 1)
-            if is_struct and not any(NESTED_AFTER_OFFSET_RE.match(l) for l in body):
-                result.append(line)
-                i += 1
-                continue
-            result.append("// clang-format off")
-            result.append(line)
-            for j in range(i + 1, min(end + 1, len(lines))):
-                result.append(lines[j])
-            result.append("// clang-format on")
-            i = end + 1
-            continue
-        result.append(line)
-        i += 1
-    return "\n".join(result)
+        # An initializer can follow the struct type it's declared with, as in } Names[] = {
+        closing = "} " if lines[i].lstrip().startswith("}") else ""
+        result += ["// clang-format off", f"{closing}FORMAT_PROTECTED_BLOCK_{len(blocks)};", "// clang-format on"]
+        blocks.append("\n".join(lines[i : end + 1]))
+        i = end + 1
+    return "\n".join(result), blocks
 
 
-def remove_protection(source: str) -> str:
-    """Remove the temporary // clang-format off/on comments we added."""
-    lines = source.split("\n")
+def restore_blocks(source: str, blocks: list[str]) -> str:
+    """Put back the blocks that protect_blocks replaced, or exit if one can't be."""
     result = []
-    for line in lines:
-        stripped = line.strip()
-        if stripped == "// clang-format off" or stripped == "// clang-format on":
+    restored = []
+    for line in source.split("\n"):
+        if line.strip() in ("// clang-format off", "// clang-format on"):
             continue
+        placeholder = PLACEHOLDER_RE.match(line)
+        if placeholder:
+            index = int(placeholder[1])
+            restored.append(index)
+            line = blocks[index]
         result.append(line)
+    if restored != list(range(len(blocks))):
+        sys.exit("error: clang-format changed a protected block's placeholder, so nothing was formatted")
     return "\n".join(result)
 
 
@@ -612,10 +621,9 @@ def run_clang_format(source: str, filename: str = "input.c") -> str:
 
 def format_source(source: str, filename: str = "input.c") -> str:
     """Full formatting pipeline."""
-    protected = protect_blocks(source)
+    protected, blocks = protect_blocks(source)
     formatted = run_clang_format(protected, filename)
-    unprotected = remove_protection(formatted)
-    result = reformat_evtscripts(unprotected)
+    result = reformat_evtscripts(restore_blocks(formatted, blocks))
     result = cleanup_initializer_lists(result)
     result = strip_trailing_whitespace(result)
     return result
