@@ -41,6 +41,16 @@ cache:
       - ver/us/build/assets_dumped.stamp
       - ver/us/build/maps_dumped.stamp
       - ver/us/build/audio_dumped.stamp
+  # The files that passed clang-tidy, saved after a failed run too, so a fix
+  # doesn't check the others again.
+  - key: clang-tidy
+    paths:
+      - .dx/clang-tidy-passed
+    when: always
+  - key: linux-toolchain
+    paths:
+      - .dx/linux-toolchain-passed
+    when: always
 
 steps:
   - name: "Configure Nix caches"
@@ -73,31 +83,6 @@ steps:
       done
       echo "build-users-group = nixbld" >> /etc/nix/nix.conf
 
-  - name: "List changed files"
-    # For a pull, lists the files it changes in /tmp/changed-files, so the slow
-    # checks below can skip what it can't affect. A push gets no list, and
-    # every check runs in full. spindle's checkout is a single-commit shallow
-    # clone with no shared history with the target branch, so this diffs trees
-    # directly (two-dot) rather than from a merge base (three-dot). If the
-    # target branch has moved on, the list also has the files it changed since,
-    # which only makes the checks do more.
-    #
-    # The target branch is fetched from dx's repository by URL, since in a
-    # pull from a fork, origin is the fork. If it can't be fetched, such as in
-    # a mod whose branch dx doesn't have, there's no list either.
-    command: |
-      [ "$TANGLED_PIPELINE_KIND" = "pull_request" ] || exit 0
-      set -euo pipefail
-      if ! git fetch --depth=1 https://knot.starhaven.dev/did:plc:dfsxnyhzxwqpmykryrjtjabz "$TANGLED_PIPELINE_TARGET_BRANCH"; then
-        echo "Couldn't fetch the target branch, so every check runs in full."
-        exit 0
-      fi
-      # Written aside and moved into place, so a failed diff can't leave a
-      # partial list behind.
-      git diff --name-only FETCH_HEAD HEAD > /tmp/changed-files.partial
-      mv /tmp/changed-files.partial /tmp/changed-files
-      cat /tmp/changed-files
-
   - name: "Fetch base ROM"
     # pkgs.requireFile sets allowSubstitutes = false, so it will never ask a
     # substituter for this path itself. Placing it in the local store first
@@ -127,16 +112,9 @@ steps:
 
   - name: "Check formatting"
     # Needs only the development shell, so a formatting failure shows up
-    # before the slow build steps run. A pull checks only the files it changes
-    # that still exist, unless it changes how files are formatted.
+    # before the slow build steps run.
     command: |
-      if [ -f /tmp/changed-files ] && ! grep -qxE 'tools/format\.py|\.clang-format|flake\.(nix|lock)' /tmp/changed-files; then
-        grep -E '\.(c|cpp|h|hpp)$' /tmp/changed-files | while IFS= read -r file; do
-          if [ -f "$file" ]; then printf '%s\0' "$file"; fi
-        done
-      else
-        git ls-files -z '*.c' '*.cpp' '*.h' '*.hpp'
-      fi |
+      git ls-files -z '*.c' '*.cpp' '*.h' '*.hpp' |
         nix develop --command xargs -0 -r -n 100 -P "$(nproc)" python3 tools/format.py --check
 
   - name: "Configure"
@@ -180,13 +158,15 @@ steps:
 
   - name: "Build the game with the Linux toolchain"
     # Builds the game again, in a clean copy, with the downloadable toolchain
-    # instead of the development shell. The ROM must be the same. A pull that
-    # changes neither the toolchain nor the build can't make them differ, so
-    # it skips this.
+    # instead of the development shell. The ROM must be the same. Only the
+    # toolchain and the build can make them differ, so this is skipped if the
+    # same versions of those passed before.
     command: |
       set -euo pipefail
-      if [ -f /tmp/changed-files ] && ! grep -qE '^(flake\.(nix|lock)|tools/|\.tangled/workflows/build\.yaml)' /tmp/changed-files; then
-        echo "This pull changes neither the toolchain nor the build."
+      version=$(git rev-parse HEAD:flake.nix HEAD:flake.lock HEAD:tools HEAD:.tangled/workflows/build.yaml)
+      passed="$PWD/.dx/linux-toolchain-passed"
+      if [ -f "$passed" ] && [ "$(cat "$passed")" = "$version" ]; then
+        echo "This toolchain and build passed before."
         exit 0
       fi
       nix build .#unix-toolchain --out-link result-unix
@@ -206,16 +186,12 @@ steps:
       echo "Development shell ROM: $expected"
       echo "Toolchain ROM:         $actual"
       [ "$expected" = "$actual" ]
+      mkdir -p "$(dirname "$passed")"
+      echo "$version" > "$passed"
 
   - name: "Run clang-tidy"
-    # A pull checks the sources its changes can affect (see tools/clang_tidy.sh).
-    # A push checks every file.
     command: |
-      if [ -f /tmp/changed-files ]; then
-        nix develop --command bash -c 'mapfile -t files < /tmp/changed-files && tools/clang_tidy.sh "${files[@]}"'
-      else
-        nix develop --command tools/clang_tidy.sh
-      fi
+      nix develop --command tools/clang_tidy.py
 
   - name: "Check struct offset comments"
     command: |
