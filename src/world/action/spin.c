@@ -129,7 +129,7 @@ export void action_update_spin(void) {
 
     // update saved position and rotation values for motion blur effect
     gSpinHistoryPosAngle[gSpinHistoryBufferPos++] = playerStatus->spriteFacingAngle;
-    if (gSpinHistoryBufferPos > ARRAY_COUNT(gSpinHistoryPosX)) {
+    if (gSpinHistoryBufferPos >= ARRAY_COUNT(gSpinHistoryPosX)) {
         gSpinHistoryBufferPos = 0;
     }
     gSpinHistoryPosX[gSpinHistoryBufferPos] = playerStatus->pos.x;
@@ -137,7 +137,7 @@ export void action_update_spin(void) {
     gSpinHistoryPosZ[gSpinHistoryBufferPos] = playerStatus->pos.z;
     gSpinHistoryPosAngle[gSpinHistoryBufferPos] = playerStatus->spriteFacingAngle;
     gSpinHistoryBufferPos++;
-    if (gSpinHistoryBufferPos > ARRAY_COUNT(gSpinHistoryPosX)) {
+    if (gSpinHistoryBufferPos >= ARRAY_COUNT(gSpinHistoryPosX)) {
         gSpinHistoryBufferPos = 0;
     }
 
