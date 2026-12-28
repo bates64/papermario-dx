@@ -4,12 +4,14 @@ import shutil
 import subprocess
 import urllib.parse
 import urllib.request
-import urllib.error
 from pathlib import Path, PurePath
 
 from rewrite_index_paths import rewrite_paths
 
 S3_BASE = "https://fsn1.your-objectstorage.com/starhaven/papermario-dx"
+
+# How many seconds a download can go without receiving anything before it fails.
+STALL_TIMEOUT = 10
 
 
 def exec_shell(command, cwd=None):
@@ -37,9 +39,9 @@ def published_index(dx_dir: Path) -> list[list[str]]:
     """
     index_path = dx_dir / "index.txt"
     try:
-        with urllib.request.urlopen(f"{S3_BASE}/index.txt") as response:
+        with urllib.request.urlopen(f"{S3_BASE}/index.txt", timeout=STALL_TIMEOUT) as response:
             index_path.write_bytes(response.read())
-    except urllib.error.URLError:
+    except OSError:
         pass
     if not index_path.exists():
         return []
@@ -78,7 +80,7 @@ def fetch_clangd_index(root: Path):
 
     print(f"configure: downloading clangd index for commit {commit}...")
     try:
-        with urllib.request.urlopen(f"{S3_BASE}/toolchains/{index_hash}.idx") as response:
+        with urllib.request.urlopen(f"{S3_BASE}/toolchains/{index_hash}.idx", timeout=STALL_TIMEOUT) as response:
             idx_bytes = response.read()
         # The index refers to files by URIs like file://$$ROOT$$/src/main.c.
         idx_bytes = rewrite_paths(idx_bytes, b"file://$$ROOT$$", b"file://" + uri_path(root.resolve()).encode())

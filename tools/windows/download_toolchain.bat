@@ -18,7 +18,7 @@ rem The index lists every commit with published toolchains, with each one's
 rem hash, so finding the toolchain needs no fetch and works in shallow clones.
 rem The last copy downloaded is kept for building offline.
 set "INDEX=%DX_DIR%\index.txt"
-curl -fsL -o "%INDEX%.new" "%S3_BASE%/index.txt" 2>nul
+curl -fsL --connect-timeout 10 --speed-time 10 -o "%INDEX%.new" "%S3_BASE%/index.txt" 2>nul
 if not errorlevel 1 (
     move /y "%INDEX%.new" "%INDEX%" >nul
 ) else (
@@ -111,7 +111,7 @@ if "%NEED_DOWNLOAD%"=="1" (
 
     rem Download from S3
     set "URL=%S3_BASE%/toolchains/%HASH%.zip"
-    curl -L -o "%TOOLCHAIN_ZIP%" "!URL!"
+    curl -L --connect-timeout 10 --speed-time 30 -o "%TOOLCHAIN_ZIP%" "!URL!"
     if errorlevel 1 (
         echo Error: failed to download toolchain from !URL!
         exit /b 1
