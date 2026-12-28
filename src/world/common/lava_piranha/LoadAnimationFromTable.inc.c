@@ -5,10 +5,10 @@ typedef struct VineBuffer {
 
 API_CALLABLE(LoadAnimationFromTable) {
     static const VineBuffer buffers[NUM_VINES] = {
-        [VINE_0] = { D_80200000, sizeof(D_80200000) },
-        [VINE_1] = { D_80204000, sizeof(D_80204000) },
-        [VINE_2] = { D_80207000, sizeof(D_80207000) },
-        [VINE_3] = { D_8020A000, sizeof(D_8020A000) },
+        [VINE_0] = { Vine0Base, sizeof(Vine0Base) },
+        [VINE_1] = { Vine1Base, sizeof(Vine1Base) },
+        [VINE_2] = { Vine2Base, sizeof(Vine2Base) },
+        [VINE_3] = { Vine3Base, sizeof(Vine3Base) },
     };
     Bytecode* args = script->ptrReadPos;
     s32 type = evt_get_variable(script, *args++);
