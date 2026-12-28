@@ -79,7 +79,9 @@ def main() -> int:
     units = json.loads(Path("compile_commands.json").read_text())
     fingerprint = fingerprints(units)
     passed = set(PASSED.read_text().split()) if PASSED.exists() else set()
-    passed.intersection_update(fingerprint.values())
+    # With no fingerprints, nothing shows which entries are out of date.
+    if fingerprint:
+        passed.intersection_update(fingerprint.values())
     pending = [unit["file"] for unit in units if fingerprint.get(unit["file"]) not in passed]
     print(f"Checking {len(pending)} of {len(units)} files. The rest passed before and haven't changed.", flush=True)
 
