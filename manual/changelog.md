@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Fixed crashes when pausing and unpausing, a softlock at the Lava Piranha, and other memory bugs. ([Alex](https://starhaven.dev/bates64.com))
+
 ## 2026-12-22
 
 **Set Story Byte** on the debug menu shows story progress names. ([Alex](https://starhaven.dev/bates64.com))
