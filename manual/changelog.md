@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Fixed crashes when pausing and unpausing, a softlock at the Lava Piranha, and other memory bugs. ([Alex](https://starhaven.dev/bates64.com))
+
 ## 2026-11-06.2
 
 Fixed map editor crashing if the mod adds or removes an NPC sprite. ([Alex](https://starhaven.dev/bates64.com))
