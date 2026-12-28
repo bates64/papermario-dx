@@ -220,7 +220,7 @@ def collect_block(lines: list[str], start: int) -> tuple[list[str], int]:
 # Protection: hide blocks from clang-format
 # ---------------------------------------------------------------------------
 
-PLACEHOLDER_RE = re.compile(r"^(?:} )?FORMAT_PROTECTED_BLOCK_(\d+);$")
+PLACEHOLDER_RE = re.compile(r"^\s*(?:} )?FORMAT_PROTECTED_BLOCK_(\d+);$")
 
 
 def protected_block_end(lines: list[str], start: int) -> int | None:
@@ -275,13 +275,20 @@ def protect_blocks(source: str) -> tuple[str, list[str]]:
 
 
 def restore_blocks(source: str, blocks: list[str]) -> str:
-    """Put back the blocks that protect_blocks replaced."""
+    """Put back the blocks that protect_blocks replaced, or exit if one can't be."""
     result = []
+    restored = []
     for line in source.split("\n"):
         if line.strip() in ("// clang-format off", "// clang-format on"):
             continue
         placeholder = PLACEHOLDER_RE.match(line)
-        result.append(blocks[int(placeholder[1])] if placeholder else line)
+        if placeholder:
+            index = int(placeholder[1])
+            restored.append(index)
+            line = blocks[index]
+        result.append(line)
+    if restored != list(range(len(blocks))):
+        sys.exit("error: clang-format changed a protected block's placeholder, so nothing was formatted")
     return "\n".join(result)
 
 
