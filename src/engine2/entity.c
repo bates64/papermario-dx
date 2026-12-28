@@ -11,9 +11,8 @@
 #include "entity/block_support.inc.c"
 
 extern Addr WorldEntityHeapBottom;
-extern Addr WorldEntityHeapBase;
-#define WORLD_ENTITY_HEAP_BOTTOM (s32) WorldEntityHeapBottom
-#define WORLD_ENTITY_HEAP_BASE (s32) WorldEntityHeapBase
+#define WORLD_ENTITY_HEAP_BOTTOM ((s32) WorldEntityHeapBottom)
+#define WORLD_ENTITY_HEAP_BASE (WORLD_ENTITY_HEAP_BOTTOM + WORLD_ENTITY_HEAP_SIZE)
 
 s32 D_8014AFB0 = 255;
 

@@ -685,15 +685,11 @@ void hud_element_clear_cache(void) {
     hud_element_setup_cam();
 }
 
-#if VERSION_PAL
-extern Addr D_80200000;
-#endif
-
 void init_hud_element_list(void) {
     if (gGameStatusPtr->context == CONTEXT_WORLD) {
         if (gHudElementCacheBufferBattle != nullptr) {
 #if VERSION_PAL
-            if (gHudElementCacheBufferBattle != D_80200000) {
+            if (gHudElementCacheBufferBattle != (u8*) &gBackgroundImage) {
                 general_heap_free(gHudElementCacheBufferBattle);
             }
 #else

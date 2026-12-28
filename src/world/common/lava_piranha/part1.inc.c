@@ -6,14 +6,14 @@ enum {
     NUM_VINES   = 4
 };
 
-extern u8 D_80200000[0x4000];
-extern u8 D_80204000[0x3000];
-extern u8 D_80207000[0x3000];
-extern u8 D_8020A000[0x6000];
-#define VINE_0_BASE (s32) &D_80200000
-#define VINE_1_BASE (s32) &D_80204000
-#define VINE_2_BASE (s32) &D_80207000
-#define VINE_3_BASE (s32) &D_8020A000
+BSS u8 Vine0Base[0x4000] ALIGNED(8);
+BSS u8 Vine1Base[0x3000] ALIGNED(8);
+BSS u8 Vine2Base[0x3000] ALIGNED(8);
+BSS u8 Vine3Base[0x6000] ALIGNED(8);
+#define VINE_0_BASE (s32) Vine0Base
+#define VINE_1_BASE (s32) Vine1Base
+#define VINE_2_BASE (s32) Vine2Base
+#define VINE_3_BASE (s32) Vine3Base
 
 #include "world/common/lava_piranha/skele1.inc.c"
 #include "world/common/lava_piranha/skele2.inc.c"

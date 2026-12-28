@@ -58,8 +58,6 @@ void state_init_pause(void) {
     set_windows_visible(WINDOW_GROUP_PAUSE);
 }
 
-extern Addr D_80200000;
-
 void state_step_pause(void) {
     switch (StepPauseState) {
         case 0:
@@ -99,7 +97,7 @@ void state_step_pause(void) {
                     clear_entity_models();
                     clear_animator_list();
                     clear_worker_list();
-                    hud_element_set_aux_cache(D_80200000, 0x38000); // TODO shiftability (what should this symbol be?)
+                    hud_element_set_aux_cache(&gBackgroundImage, 0x38000);
                     hud_element_clear_cache();
                     reset_status_bar();
                     clear_item_entity_data();
