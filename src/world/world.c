@@ -349,6 +349,7 @@ void* load_asset_by_name(const char* assetName, u32* decompressedSize) {
     }
     *decompressedSize = curAsset->decompressedLength;
     ret = general_heap_malloc(curAsset->compressedLength);
+    ASSERT(ret != nullptr);
     dma_copy(
         (u8*) ASSET_TABLE_FIRST_ENTRY + curAsset->offset,
         (u8*) ASSET_TABLE_FIRST_ENTRY + curAsset->offset + curAsset->compressedLength, ret
