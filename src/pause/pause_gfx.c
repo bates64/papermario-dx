@@ -620,8 +620,3 @@ void pause_draw_menu_label(s32 index, s32 x, s32 y) {
     }
 #endif
 }
-
-BSS s8 gPauseBufferPal1[512];
-BSS s8 gPauseBufferImg1[15752];
-BSS s8 gPauseBufferPal2[512];
-BSS s8 gPauseBufferImg2[15752];

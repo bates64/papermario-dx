@@ -8,7 +8,7 @@ s8 gBackroundWaveEnabled = false;
 s16 gBackroundTextureYOffset = 0;
 f32 gBackroundWavePhase = 0.0f;
 
-BSS PAL_BIN gBackgroundPalette[256];
+BSS PAL_BIN gBackgroundPalette[256] ALIGNED8;
 BSS f32 gBackroundLastScrollValue;
 
 void load_map_bg(const char* optAssetName) {

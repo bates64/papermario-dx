@@ -1,6 +1,7 @@
 #include "pause/pause_common.h"
 #include "message_ids.h"
 #include "hud_element.h"
+#include "party_image.h"
 #include "sprite.h"
 #include "sprite/npc/WorldGoombario.h"
 #include "sprite/npc/WorldKooper.h"
@@ -10,11 +11,6 @@
 #include "sprite/npc/WorldWatt.h"
 #include "sprite/npc/WorldSushie.h"
 #include "sprite/npc/WorldLakilester.h"
-
-extern s8 gPauseBufferPal1[512];
-extern s8 gPauseBufferImg1[15752];
-extern s8 gPauseBufferPal2[512];
-extern s8 gPauseBufferImg2[15752];
 
 void pause_partners_draw_contents(
     MenuPanel* menu, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening
@@ -44,6 +40,7 @@ static s32 gPausePartnersSelectedMove;
 static f32 gPausePartnersRotAngle;
 static s32 gPausePartnersLevel;
 static s32 gPausePartnersNumPartners;
+static PartyImage gPausePartnersPortraits[2]; // current, next
 
 #if VERSION_PAL
 extern HudScript HES_FPCost_de;
@@ -188,8 +185,6 @@ char* gPausePartnersAssetNames[] = {
     "letter_peach"
 };
 
-s8* gPausePartnersImageBuffers[] = { gPauseBufferImg1, gPauseBufferImg2 };
-s8* gPausePartnersPaletteBuffers[] = { gPauseBufferPal1, gPauseBufferPal2 };
 s32 D_8024F74C = 0;
 Gfx gPausePartnersDL[] = {
     gsDPPipeSync(),
@@ -301,14 +296,14 @@ void pause_partners_load_portrait(s32 index) {
     if (gPausePartnersCurrentPortraitIndex != gPausePartnersPartnerIdx[index]) {
         gPausePartnersCurrentPortraitIndex = gPausePartnersPartnerIdx[index];
         asset = load_asset_by_name(gPausePartnersAssetNames[gPausePartnersCurrentPortraitIndex], &size);
-        decode_yay0(asset, gPausePartnersPaletteBuffers[0]);
+        decode_yay0(asset, &gPausePartnersPortraits[0]);
         general_heap_free(asset);
     }
 
     if (gPausePartnersNextPortraitIndex != gPausePartnersPartnerIdx[(index + 1) % gPausePartnersNumPartners]) {
         gPausePartnersNextPortraitIndex = gPausePartnersPartnerIdx[(index + 1) % gPausePartnersNumPartners];
         asset = load_asset_by_name(gPausePartnersAssetNames[gPausePartnersNextPortraitIndex], &size);
-        decode_yay0(asset, gPausePartnersPaletteBuffers[1]);
+        decode_yay0(asset, &gPausePartnersPortraits[1]);
         general_heap_free(asset);
     }
 }
@@ -431,9 +426,9 @@ void pause_partners_draw_contents(
     portraitOffsetX *= 0.01;
     portraitIndex = portraitScrollIndex;
     pause_partners_load_portrait(portraitIndex % gPausePartnersNumPartners);
-    for (i = 0; i < ARRAY_COUNT(gPausePartnersPaletteBuffers); portraitOffsetX += 150, i++) {
+    for (i = 0; i < ARRAY_COUNT(gPausePartnersPortraits); portraitOffsetX += 150, i++) {
         gSPDisplayList(gMainGfxPos++, &gPausePartnersDL);
-        gDPLoadTLUT_pal256(gMainGfxPos++, gPausePartnersPaletteBuffers[i]);
+        gDPLoadTLUT_pal256(gMainGfxPos++, gPausePartnersPortraits[i].palette);
 
         for (index = 0; index < 20; index++) {
             if (12 * index + 12 <= 105) {
@@ -443,7 +438,7 @@ void pause_partners_draw_contents(
             }
 
             gDPLoadTextureTile(
-                gMainGfxPos++, gPausePartnersImageBuffers[i], G_IM_FMT_CI, G_IM_SIZ_8b, 150, 0, 0, 12 * index, 149,
+                gMainGfxPos++, gPausePartnersPortraits[i].raster, G_IM_FMT_CI, G_IM_SIZ_8b, 150, 0, 0, 12 * index, 149,
                 12 * index + tileHeight - 1, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD
             );
             pause_draw_rect(
