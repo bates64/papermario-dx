@@ -37,7 +37,7 @@ mkdir -p "$DX_DIR"
 # hash, so finding the toolchain needs no fetch and works in shallow clones.
 # The last copy downloaded is kept for building offline.
 INDEX="$DX_DIR/index.txt"
-if curl -fsL -o "$INDEX.new" "$S3_BASE/index.txt" 2>/dev/null; then
+if curl -fsL --connect-timeout 10 --speed-time 10 -o "$INDEX.new" "$S3_BASE/index.txt" 2>/dev/null; then
   mv "$INDEX.new" "$INDEX"
 else
   rm -f "$INDEX.new"
@@ -93,7 +93,7 @@ if [ "$NEED_DOWNLOAD" = "1" ]; then
   rm -rf "$TOOLCHAIN_DIR" "$TOOLCHAIN_ARCHIVE"
 
   URL="$S3_BASE/toolchains/$HASH.tar.xz"
-  if ! curl -fL -o "$TOOLCHAIN_ARCHIVE" "$URL"; then
+  if ! curl -fL --connect-timeout 10 --speed-time 30 -o "$TOOLCHAIN_ARCHIVE" "$URL"; then
     echo "Error: failed to download toolchain from $URL" >&2
     exit 1
   fi
