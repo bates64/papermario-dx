@@ -688,13 +688,10 @@ void hud_element_clear_cache(void) {
 void init_hud_element_list(void) {
     if (gGameStatusPtr->context == CONTEXT_WORLD) {
         if (gHudElementCacheBufferBattle != nullptr) {
-#if VERSION_PAL
+            // the pause menu's cache isn't from the heap
             if (gHudElementCacheBufferBattle != (u8*) &gBackgroundImage) {
                 general_heap_free(gHudElementCacheBufferBattle);
             }
-#else
-            general_heap_free(gHudElementCacheBufferBattle);
-#endif
             gHudElementCacheBufferBattle = nullptr;
         }
 
