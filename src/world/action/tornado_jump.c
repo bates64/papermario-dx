@@ -70,7 +70,7 @@ export void action_update_tornado_jump(void) {
 
     gSpinHistoryPosAngle[gSpinHistoryBufferPos++] = playerStatus->spriteFacingAngle;
 
-    if (gSpinHistoryBufferPos >= 6) {
+    if (gSpinHistoryBufferPos >= ARRAY_COUNT(gSpinHistoryPosAngle)) {
         gSpinHistoryBufferPos = 0;
     }
 
