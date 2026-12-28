@@ -24,7 +24,7 @@ classes:
   # The heap setup and shims a battle runs as it starts don't count, as they
   # finish before the stage's textures load.
   battle_textures: { follows: [battle_move] }
-  dgb_01_smash_bridges: { vram: 0x80200000, vram_symbol: D_80200000 }
+  dgb_01_smash_bridges: { vram: 0x80200000, vram_symbol: gBackgroundImage }
   effect_gfx: { vram: 0x9000000 }
   engine1: { vram: 0x800DC500, follows: [main] }
   engine2: { vram: 0x8010F6D0, vram_symbol: engine1_VRAM_END }
