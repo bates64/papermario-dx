@@ -2,48 +2,34 @@
 title: HUD elements
 description: Show icons and other images on screen with HUD elements and their HudScripts.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 Menus and other parts of the game's interface draw images with HUD elements. Each HUD element runs a `HudScript`, which says which images to show, for how long, and at what size.
 
 ## Writing a HudScript
 
-Most HudScripts show [icons](/papermario-dx/graphics/icons). `hs_SetIcon` names an icon by its path, with `/` replaced by `_`, so `icon/key/Gift.png` is `key_Gift`.
+`hs_SetIcon` takes a duration in frames and an [icon name](/papermario-dx/graphics/icons/).
 
-This HudScript shows `icon/key/Gift.png` at 32×32:
+Include `hud_element.h`. For a static 32 × 32 icon, use `HES_TEMPLATE_ITEM`. For animation, put the frames between `hs_Loop` and `hs_Restart`.
 
-```c
-#include "hud_element.h"
-
-HudScript HES_Gift = HES_TEMPLATE_ITEM(key_Gift);
-```
-
-To animate an icon, list its frames between `hs_Loop` and `hs_Restart`. The first argument of `hs_SetIcon` is how many frames to show that icon for:
-
-```c
-HudScript HES_Pointer = {
-    hs_SetVisible
-    hs_SetTileSize(HUD_ELEMENT_SIZE_24x24)
-    hs_Loop
-        hs_SetIcon(8, anim_hand_0)
-        hs_SetIcon(8, anim_hand_1)
-    hs_Restart
-    hs_End
-};
-```
+To see how to animate a single image by changing its offset, read [`HES_AnimatedHandPointer`](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/engine1/global_hud_scripts.c#L728).
 
 ## Showing a HudScript
 
-To show a HudScript, create a HUD element from it and set where it's drawn. Free the element when you no longer need it:
+When the menu opens, pass the script to `hud_element_create`. Save the returned ID in the menu's state and position the element with `hud_element_set_render_pos`.
+
+When the menu closes, pass the ID to `hud_element_free`. Scripts that finish with `hs_End` still need this cleanup. If the script deletes its own element with `hs_Delete`, don't free it again.
+
+## Using an item icon
+
+Items already have HudScripts in `gItemHudScripts`. Only the battle and pause menu headers declare the table. In other code, add this declaration at file scope.
 
 ```c
-HudElemID hid = hud_element_create(HES_Pointer);
-hud_element_set_render_pos(hid, 160, 120);
-
-// Later:
-hud_element_free(hid);
+extern IconHudScriptPair gItemHudScripts[];
 ```
+
+Pass `gItemHudScripts[gItemTable[itemID].hudElemID].enabled` to `hud_element_create` for the item's standard icon.
 
 ## HudScript commands
 

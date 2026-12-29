@@ -4,7 +4,7 @@ sidebar:
   order: 1
 ---
 
-To remember something about the player's progress, such as whether they opened a door or how many times they talked to an NPC, use a saved flag or byte. A flag is `true` or `false`, and a byte holds a number from -128 to 127.
+Use a flag for a yes-or-no decision and a byte for a number from -128 to 127. Choose the scope based on when the value should reset.
 
 | Kind | How many | Lasts |
 | --- | --- | --- |
@@ -17,54 +17,28 @@ Use an area flag or byte for something the player can redo after they leave, suc
 
 ## Story progress
 
-`GB_StoryProgress` records how far through the story the player is, as a value from the `STORY_` list in `enums.h`, such as `STORY_CH1_SPOKE_WITH_MERLON`. The values are in story order, so an EVT script can check whether the player has reached a point:
+The `STORY_` constants in `enums.h` follow story order. Use `IfGe` to check whether the player has reached or passed a milestone. To advance the story, assign the new milestone to `GB_StoryProgress` with `Set`.
 
-```c
-IfGe(GB_StoryProgress, STORY_CH1_SPOKE_WITH_MERLON)
-    Call(SpeakToPlayer, NPC_PARTNER, ANIM_Goompa_Talk, ANIM_Goompa_Idle, 0, MSG_CH0_001C)
-EndIf
-```
-
-To move the story on, set it with `Set(GB_StoryProgress, STORY_CH1_DEFEATED_KOOPA_BROS)`. To add a point in the story, add a value to the `STORY_` list.
-
-When you test a scene, the debug menu's **Set Story Byte** option lets you jump to any point in the story.
+To test a milestone, change **Set Story Byte** in the [debug menu](/papermario-dx/debug/debug-menu/) and reenter the map to rerun its setup. Changing the byte doesn't grant items from earlier events.
 
 ## Adding a game flag or byte
 
-Game flags are listed in `saved_flag_names.h`, and game bytes in `saved_byte_names.h`. Each unused one has a name such as `GF_Unused_7F0`. To add your own, rename an unused one:
+Rename an unused entry in `saved_flag_names.h` for a flag or `saved_byte_names.h` for a byte. Keep its number. Choose a name that identifies the map and the event.
 
-```c
-GF_KMR02_OpenedGate                         = GameFlag(0x7F0),
-```
+Set the flag when the event happens. Check it when the map loads to restore any changes to models and collision.
 
-Name it after the map it belongs to and what it records, like the game's own flags. Then use the name in EVT scripts:
-
-```c
-IfEq(GF_KMR02_OpenedGate, false)
-    Set(GF_KMR02_OpenedGate, true)
-EndIf
-```
-
-Once players have saves of your mod, don't change the number in an existing flag's `GameFlag()` or byte's `GameByte()`, because their saves store each flag by its number.
+{% aside type="caution" %}
+Saves store flags and bytes by number. Keep existing numbers assigned to the same events after releasing a mod.
+{% /aside %}
 
 ## Adding an area flag or byte
 
-Area flags and bytes are listed in the area's header, such as `world/area/kmr/kmr.h`. Add a name with `AreaFlag()` or `AreaByte()` and a number that no other name in that area uses:
+Open `world/area/<area>/<area>.h`. The enum names end in the uppercase area code. In the `AreaFlags` enum, replace an unused slot's comment with an `AF_` constant assigned to `AreaFlag(number)`. In the `AreaBytes` enum, rename an unused `AB_` constant and keep its `AreaByte(number)` value.
 
-```c
-enum AreaFlagsKMR {
-    AF_KMR02_GatePuzzleSolved                = AreaFlag(0x08),
-};
-```
+For examples of both enums, see [`AreaBytesKMR` and `AreaFlagsKMR` in `kmr.h`](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/kmr/kmr.h#L3).
 
-Each area has its own 256 area flags and 16 area bytes, so two areas can use the same number for different things.
+Two areas can use the same number. Entering a different area clears the previous area's flags and bytes.
 
 ## Reading and writing flags in C
 
-`evt_get_variable` and `evt_set_variable` work with saved flags and bytes when you pass `nullptr` as the EVT script:
-
-```c
-if (evt_get_variable(nullptr, GF_KMR02_OpenedGate)) {
-    evt_set_variable(nullptr, GB_StoryProgress, STORY_CH1_DEFEATED_KOOPA_BROS);
-}
-```
+Pass `nullptr` as the script argument to `evt_get_variable` and `evt_set_variable`. The second argument identifies the saved flag or byte. For a write, the third argument supplies the new value.

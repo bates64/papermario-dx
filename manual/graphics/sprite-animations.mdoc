@@ -1,0 +1,44 @@
+---
+title: Sprite animations
+sidebar:
+  order: 2
+---
+
+A [sprite](/papermario-dx/graphics/sprites/) animation consists of **components** that play at the same time. Each component has a separate track of **keyframes**. A keyframe can change the image, palette, position, rotation, and scale of that component.
+
+## Editing an animation
+
+Open `SpriteSheet.xml` and select an animation in the **Outline**. Select a keyframe in the timeline to edit its properties. **Play**, **Pause**, **Restart**, **Previous Frame**, and **Next Frame** control the preview.
+
+<!-- TODO: screenshot of the sprite editor with an animation, two component tracks, and the selected keyframe properties. -->
+
+| Property | Meaning |
+| --- | --- |
+| **Duration** | Time before the next keyframe. Use even values. A duration of `2` lasts one game frame. A duration of `0` applies changes without waiting. |
+| **Raster** | Image to display. Leaving the setting unchecked keeps the previous image. Selecting **None** hides it. |
+| **Palette** | Color override for the [raster](/papermario-dx/graphics/sprites/#rasters). |
+| **Position** | Translation relative to the component offset |
+| **Rotation** | Rotation around each axis |
+| **Scale** | Percentage of the original size on each axis |
+
+## Adding an animation
+
+1. In the **Outline**, right-click an animation and select **New Animation**. **Duplicate** copies an existing animation and its tracks.
+2. Right-click the new animation and select **New Component** for each additional track.
+3. Right-click a track in the timeline and select **Add Keyframe**. Set **Raster** on the first visible keyframe and enter a **Duration**.
+
+Use **Add Parent** to make a component follow another component. The **Component** field selects the parent.
+
+## Loops
+
+| Timeline command | Playback |
+| --- | --- |
+| **Loop From Here** | Return to the selected keyframe at the end of the track. |
+| **Loop** | Repeat the selected range indefinitely. |
+| **Repeat...** | Play the range a fixed number of times. **Plays** includes the first pass. |
+
+Hold **Shift** to select a range. Drag the left end of the loop bracket to change the starting keyframe.
+
+## Using an animation
+
+The sprite header supplies `ANIM_` constants for [NPC actions](/papermario-dx/world/npcs/#choosing-a-sprite), [dialogue](/papermario-dx/messages/speech/), and [battle animations](/papermario-dx/battles/actors/#animations).

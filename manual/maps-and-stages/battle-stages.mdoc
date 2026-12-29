@@ -1,0 +1,28 @@
+---
+title: Battle stages
+sidebar:
+  order: 2
+---
+
+A **stage** defines the scenery for a battle. The [battle list](/papermario-dx/battles/formations/#creating-a-battle-area) pairs each formation with a stage.
+
+## Creating a stage
+
+In the **Filesystem**, right-click `battle/stage` and select **New > Battle Stage**. Enter a unique name and select **OK**. Selecting a stage folder opens the [map editor](/papermario-dx/maps-and-stages/map-editor/).
+
+## Stage settings
+
+In `main.c`, `OVL_DEF_STAGE()` defines the default stage. The stage header included at the top of the file supplies the `MODEL_` constants for [model transforms](/papermario-dx/maps-and-stages/model-transforms/) and [texture panning](/papermario-dx/maps-and-stages/texture-panning/).
+
+| Field | Purpose |
+| --- | --- |
+| `.preBattle` | [EVT script](/papermario-dx/evt-scripts/) that runs before battle. Set up [lighting](/papermario-dx/maps-and-stages/lighting/#battle-stages) and start animations here. |
+| `.postBattle` | Script that runs when the battle ends |
+| `.bg` | [Background image](/papermario-dx/maps-and-stages/backgrounds/#battle-stages) |
+| `.foregroundModelList` | Array of model IDs that `SetForegroundModelsVisible` shows or hides together. End the array with `STAGE_MODEL_LIST_END`. |
+
+## Variants
+
+`OVL_DEF_STAGE(name)` defines a variant that shares the stage geometry but can use different settings. In `BATTLE`, use the stage folder name for the default stage or `"stage:variant"` for a variant.
+
+For an example, see how [Dry Dry Ruins hides different models in each variant](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/battle/stage/isk_02/main.c#L29).

@@ -1,7 +1,11 @@
-/// EVT scripting API functions available at all times.
-
-// Command for reading all declarations in a source file:
-// $ cat src/evt/*.c | grep "ApiStatus [^{]*" -o | sed "s/ $/;/"
+/// Pass these functions to [`Call`] in [EVT scripts](/papermario-dx/evt-scripts/).
+///
+/// [Models](#TranslateModel) · [Colliders](#ModifyColliderFlags) · [Map changes](#GotoMap) ·
+/// [Animated models](#InitAnimatedModels) · [Camera](#SetCamEnabled) · [NPCs](#CreateNpc) ·
+/// [Encounters](#SetEncounterStatusFlags) · [Messages](#SpeakToPlayer) · [Player](#HidePlayerShadow) ·
+/// [Math](#MakeLerp) · [HUD](#EnableWorldStatusBar) · [Audio](#PollMusicEvents) ·
+/// [Virtual entities](#InitVirtualEntityList) · [Items](#ShowKeyChoicePopup) · [Effects](#ShowStartRecoveryShimmer) ·
+/// [Entities](#MakeEntity) · [Lighting](#SetSpriteShading) · [Demos](#GetDemoState)
 
 #ifndef _SCRIPT_API_COMMON_H_
 #define _SCRIPT_API_COMMON_H_
@@ -16,7 +20,9 @@ extern "C" {
 /// @{
 /// @name Map
 
-/// Translates the given model's position.
+/// Offsets the model from its original position. Apply all [model
+/// transforms](/papermario-dx/maps-and-stages/model-transforms/) for a frame before updating attached colliders with
+/// [`UpdateColliderTransform`].
 /// @evtapi
 /// @param modelID
 /// @param x
@@ -24,8 +30,7 @@ extern "C" {
 /// @param z
 API_CALLABLE(TranslateModel);
 
-/// Rotates the model the given amount on the selected axis. `x`, `y`, and `z` are booleans
-/// selecting which axes to rotate on.
+/// Rotates the model by `angle` degrees around the axis vector (`x`, `y`, `z`).
 /// @evtapi
 /// @param modelID
 /// @param angle
@@ -34,6 +39,7 @@ API_CALLABLE(TranslateModel);
 /// @param z
 API_CALLABLE(RotateModel);
 
+/// Scales each axis independently. A factor of `1` preserves the original size on that axis.
 /// @evtapi
 /// @param modelID
 /// @param x
@@ -41,7 +47,7 @@ API_CALLABLE(RotateModel);
 /// @param z
 API_CALLABLE(ScaleModel);
 
-/// Returns the given model's index.
+/// Converts a `MODEL_` constant to an index in the list of loaded models.
 /// @evtapi
 /// @param modelID
 /// @param outIndex
@@ -65,7 +71,8 @@ API_CALLABLE(CloneModel);
 /// @evtout LVar2 posZ
 API_CALLABLE(GetModelCenter);
 
-/// Sets a model's pannerID and sets the texture pan flag
+/// Assigns a [texture panner](/papermario-dx/maps-and-stages/texture-panning/) and enables scrolling. Models with the
+/// same `panID` share offsets.
 /// @evtapi
 /// @param modelID
 /// @param panID
@@ -116,7 +123,8 @@ API_CALLABLE(SetModelTexVariant);
 /// @param bool
 API_CALLABLE(EnableTexPanning);
 
-/// Enables or disables the given model.
+/// Shows or hides a [model](/papermario-dx/maps-and-stages/models/) without changing collision. Use [`EnableGroup`] for
+/// a group.
 /// @evtapi
 /// @param modelID
 /// @param bool
@@ -129,7 +137,8 @@ API_CALLABLE(EnableModel);
 /// @param mode
 API_CALLABLE(SetGroupVisibility);
 
-/// Sets offsets for texture panners. `tile` is 0 for main or 1 for aux.
+/// Sets the U and V offsets for all models assigned to `panID` with [`SetTexPanner`]. Use tile `0` for the main
+/// texture or `1` for the auxiliary texture.
 /// @evtapi
 /// @param panID
 /// @param tile
@@ -156,6 +165,8 @@ API_CALLABLE(SetCustomGfxBuilders);
 /// @param bool
 API_CALLABLE(SetModelFlags);
 
+/// Sets up a [model group](/papermario-dx/maps-and-stages/model-transforms/#model-groups) for [`TranslateGroup`],
+/// [`RotateGroup`], and [`ScaleGroup`]. Call once during setup.
 /// @evtapi
 /// @param modelID
 API_CALLABLE(MakeTransformGroup);
@@ -173,8 +184,7 @@ API_CALLABLE(SetTransformGroupEnabled);
 /// @param z
 API_CALLABLE(TranslateGroup);
 
-/// Rotates the given group's position. `x`, `y`, and `z` are booleans selecting which axes
-/// to rotate on.
+/// Rotates the group by `angle` degrees around the axis vector (`x`, `y`, `z`).
 /// @evtapi
 /// @param modelID
 /// @param angle
@@ -183,6 +193,7 @@ API_CALLABLE(TranslateGroup);
 /// @param z
 API_CALLABLE(RotateGroup);
 
+/// Applies the same scale factors as [`ScaleModel`] to a group.
 /// @evtapi
 /// @param modelID
 /// @param x
@@ -207,8 +218,8 @@ API_CALLABLE(EnableGroup);
 /// @param bool
 API_CALLABLE(MakeLocalVertexCopy);
 
-/// Set flags for collider + siblings + children. `mode` is 0 to set bits, 1 to clear bits,
-/// 2 to replace, or 3 to replace lowest 16 bits.
+/// Changes the collider and its descendants. The [`ColliderFlagsModifyMode`] selects which flags to change.
+/// [`MODIFY_COLLIDER_FLAGS_SET_SURFACE`] replaces only the low byte with a [`SurfaceType`].
 /// @evtapi
 /// @param mode
 /// @param colliderID
@@ -227,25 +238,27 @@ API_CALLABLE(ResetFromLava);
 /// @evtout LVar2 posZ
 API_CALLABLE(GetColliderCenter);
 
-/// Associates a model with a collider and applies the model's transformation.
+/// Attaches a [collider](/papermario-dx/maps-and-stages/colliders/) to a model and applies the initial transform. Use
+/// [`UpdateColliderTransform`] after subsequent changes.
 /// @evtapi
 /// @param colliderID
 /// @param modelID
 API_CALLABLE(ParentColliderToModel);
 
-/// Applies transformation from parent model.
+/// Applies the transform of the model assigned by [`ParentColliderToModel`]. Call after the last transform of each
+/// frame that moves the model.
 /// @evtapi
 /// @param colliderID
 API_CALLABLE(UpdateColliderTransform);
 
-/// Enables or disables the given zone.
+/// Enables or disables a [camera zone](/papermario-dx/world/camera/#camera-zones).
 /// @evtapi
 /// @param zoneID
 /// @param bool
 API_CALLABLE(SetZoneEnabled);
 
-/// Makes the player go to an entry marker of another map, such as `$kmr_03.Front`. Also takes the map's name and the
-/// entry ID in place of the marker.
+/// Moves the player to an [entry on another map](/papermario-dx/world/entries-and-exits/). Pass a destination
+/// marker or the map name and entry ID as separate arguments.
 /// @evtapi
 /// @param entry
 API_CALLABLE(GotoMap);
@@ -255,7 +268,7 @@ API_CALLABLE(GotoMap);
 /// @evtapi
 /// @param entry
 /// @param transitionType
-/// See [`ScreenTransitions`].
+/// See [`ScreenTransition`].
 API_CALLABLE(GotoMapSpecial);
 
 /// @evtapi
@@ -681,6 +694,7 @@ API_CALLABLE(GetCamPosC);
 /// @param outZ
 API_CALLABLE(GetCamPosition);
 
+/// Waits at least one frame for the pan to reach `endInterpValue`. Pass `1.0` to wait for the entire pan.
 /// @evtapi
 /// @param camID
 /// @param endInterpValue
@@ -706,13 +720,14 @@ API_CALLABLE(SetCamProperties);
 /// @param viewPitch
 API_CALLABLE(AdjustCam);
 
-/// Sets the camera up the way a Camera Target marker from the map editor describes, and points it at the marker. If
-/// the marker pans, it also pans the camera there and waits until it arrives.
+/// Applies a [Camera Target](/papermario-dx/world/camera/#using-a-camera-target). With **Generate pan motion**
+/// enabled, waits for the camera to arrive. Otherwise, use [`PanToTarget`] to start the pan.
 /// @evtapi
 /// @param camID
 /// @param marker
 API_CALLABLE(UseCamTarget);
 
+/// Returns control to the camera zones at the specified pan speed.
 /// @evtapi
 /// @param camID
 /// @param moveSpeed
@@ -1008,6 +1023,8 @@ API_CALLABLE(IsStartingConversation);
 /// @param demoBattleIndex
 API_CALLABLE(LoadDemoBattle);
 
+/// Creates the [NPC groups](/papermario-dx/world/npcs/) for the map. With `createMode` set to `true`, defeated
+/// enemies stay gone until the player leaves the area. With `false`, they return after two other maps.
 /// @evtapi
 /// @param createMode
 /// @param npcGroupList
@@ -1085,6 +1102,8 @@ API_CALLABLE(RestartNpcAux);
 /// @param enabled
 API_CALLABLE(EnableNpcAux);
 
+/// Registers the script that runs when the player talks to the NPC. Use `NPC_SELF` in the NPC initialization
+/// script.
 /// @evtapi
 /// @param npcID
 /// @param script
@@ -1250,7 +1269,8 @@ API_CALLABLE(OnFleeBattleDrops);
 /// @{
 /// @name Message
 
-/// `flags`: see `SpeechFlags`.
+/// Turns the NPC toward the player and waits for the [message](/papermario-dx/messages/speech/) to close. Pass `0`
+/// for the default [`SpeechFlags`].
 /// @evtapi
 /// @param npcID
 /// @param talkAnim
@@ -1304,6 +1324,7 @@ API_CALLABLE(CloseMessage);
 /// @param stringID
 API_CALLABLE(SwitchMessage);
 
+/// Displays a [list of replies](/papermario-dx/messages/choices/). The first option has index `0`.
 /// @evtapi
 /// @param options
 /// @evtout LVar0 selectedIndex
@@ -1350,7 +1371,8 @@ API_CALLABLE(HidePlayerShadow);
 /// See [`disable_player_static_collisions`], [`enable_player_static_collisions`].
 API_CALLABLE(DisablePlayerPhysics);
 
-/// Disables player and partner input, and disables the status menu.
+/// Suspends [player and partner controls](/papermario-dx/engine-systems/input/#disabling-player-control) and the
+/// status menu. Each call with `true` needs a matching call with `false`.
 /// @evtapi
 /// @param disable
 API_CALLABLE(DisablePlayerInput);
@@ -1608,7 +1630,7 @@ API_CALLABLE(PlaySoundAtPlayer);
 /// @name Math
 
 /// @evtapi
-/// @deprecated Prefer the Lerp/EndLerp block commands for new scripts.
+/// @deprecated Use [`Lerp`] and [`EndLerp`].
 /// @param start
 /// @param end
 /// @param duration
@@ -1616,7 +1638,7 @@ API_CALLABLE(PlaySoundAtPlayer);
 API_CALLABLE(MakeLerp);
 
 /// @evtapi
-/// @deprecated Prefer the Lerp/EndLerp block commands for new scripts.
+/// @deprecated Use [`Lerp`] and [`EndLerp`].
 /// @evtout LVar0 currentValue
 /// @evtout LVar1 done
 API_CALLABLE(UpdateLerp);
@@ -1786,6 +1808,7 @@ API_CALLABLE(SetValueByRef);
 /// @param outDest
 API_CALLABLE(GetValueByRef);
 
+/// Switches to the specified [game mode](/papermario-dx/engine-systems/game-modes/).
 /// @evtapi
 /// @param gameMode
 API_CALLABLE(SetGameMode);
@@ -1844,6 +1867,8 @@ API_CALLABLE(RegisterMusicEvents);
 /// @param fadeTime
 API_CALLABLE(FadeOutMusic);
 
+/// Plays a [song](/papermario-dx/audio/songs/#playing-the-song). For normal map music, use player `0`, variation
+/// `0`, and `VOL_LEVEL_FULL`.
 /// @evtapi
 /// @param musicPlayer
 /// @param songID
@@ -2329,8 +2354,7 @@ API_CALLABLE(PlayEffect_impl);
 /// @evtout LVar0 entityID
 API_CALLABLE(MakeEntity);
 
-/// Makes the entity or item an Entity marker from the map editor describes, with its settings, such as an item block's
-/// item and flag, or a chest's script.
+/// Creates an [entity](/papermario-dx/world/entities/) or item with the settings from an Entity marker.
 /// @evtapi
 /// @param marker
 /// @evtout LVar0 entityID, or the item entity's index
@@ -2398,10 +2422,10 @@ API_CALLABLE(DeleteTrigger);
 /// @{
 /// @name Sprite shading
 
-/// Light sprites with a sprite shading profile. A map's own shading applies when it loads, so a map only needs this
-/// to change its shading, and a battle stage to set its shading.
+/// Applies a [sprite shading profile](/papermario-dx/maps-and-stages/lighting/). Pass `MAP_SPRITE_SHADING` for the
+/// stage profile or `nullptr` to turn shading off. Maps apply their profile on load.
 /// @evtapi
-/// @param shading the sprite shading, such as the map's `MAP_SPRITE_SHADING`, or `nullptr` to turn shading off
+/// @param shading
 API_CALLABLE(SetSpriteShading);
 
 /// @evtapi

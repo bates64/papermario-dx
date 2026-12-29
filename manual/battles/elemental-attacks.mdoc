@@ -1,0 +1,70 @@
+---
+title: Elemental damage
+sidebar:
+  order: 4
+---
+
+An attack combines `DAMAGE_TYPE_` flags. Each target part lists its defenses under the corresponding `ELEMENT_` keys. If an attack has several elements, the game uses the lowest applicable defense.
+
+## Element types
+
+| Attack flag | Defense key | Effect or use |
+| --- | --- | --- |
+| None | `ELEMENT_NORMAL` | Attacks with no element flags. There's no `DAMAGE_TYPE_NORMAL`. |
+| `DAMAGE_TYPE_FIRE` | `ELEMENT_FIRE` | Fire damage. Triggers `EVENT_BURN_HIT` and `EVENT_BURN_DEATH`. |
+| `DAMAGE_TYPE_WATER` | `ELEMENT_WATER` | Water damage, such as Sushie's attacks. |
+| `DAMAGE_TYPE_ICE` | `ELEMENT_ICE` | Mario's ice hits produce a snowflake effect. Freezing an enemy requires a separate [status effect](/papermario-dx/battles/status-effects/). |
+| `DAMAGE_TYPE_MAGIC` | `ELEMENT_MAGIC` | Magic damage, such as Kammy Koopa's magic. |
+| `DAMAGE_TYPE_SMASH` | `ELEMENT_SMASH` | Hammer damage. |
+| `DAMAGE_TYPE_JUMP` | `ELEMENT_JUMP` | Jump damage. |
+| `DAMAGE_TYPE_COSMIC` | `ELEMENT_COSMIC` | Star damage, such as Star Storm. |
+| `DAMAGE_TYPE_BLAST` | `ELEMENT_BLAST` | Explosion damage, such as Bombette's attacks. Triggers `EVENT_BURN_HIT` and `EVENT_BURN_DEATH`, like fire. |
+| `DAMAGE_TYPE_SHOCK` | `ELEMENT_SHOCK` | Electric damage. |
+| `DAMAGE_TYPE_QUAKE` | `ELEMENT_QUAKE` | Earthquake damage, such as Quake Hammer. Hits buried actors, which other attacks miss. |
+| `DAMAGE_TYPE_THROW` | `ELEMENT_THROW` | Thrown damage, such as Hammer Throw. |
+| None | `ELEMENT_MYSTERY` | Unused. Some defense tables list it, but no attack uses it, so its value has no effect. |
+
+`ELEMENT_END` marks the end of a [defense table](#defense-tables), and isn't an element.
+
+## Dealing elemental damage
+
+Pass the element's `DAMAGE_TYPE_` flag to `EnemyDamageTarget`. Use `|` to combine elements and [modifier flags](/papermario-dx/battles/actors/attacks/#damage-type-flags).
+
+## Defense tables
+
+A `DefenseTable` maps elements to defense values. A positive value reduces damage, a negative value increases it, and `99` makes the actor immune.
+
+```c
+s32 DefenseTable[] = {
+    ELEMENT_NORMAL,   1,   // 1 point of defense against normal attacks
+    ELEMENT_FIRE,    99,   // blocks fire when this defense applies
+    ELEMENT_WATER,   -2,   // takes 2 extra damage from water
+    ELEMENT_ICE,     -2,   // takes 2 extra damage from ice
+    ELEMENT_END,
+};
+```
+
+A missing element uses `ELEMENT_NORMAL`. For the table above, a 4-damage attack with `DAMAGE_TYPE_FIRE | DAMAGE_TYPE_JUMP` compares fire defense 99 with normal defense 1 because the table omits jump. The lower value wins, so the hit deals 3 damage before other modifiers.
+
+Use defense `99` for an element that should normally deal zero damage. `DAMAGE_TYPE_IGNORE_DEFENSE` still respects a selected defense of 99. A second element can bypass it, as in the jump above.
+
+Each part of an actor has its own defense table, set in its `ActorPartBlueprint`. For how to define parts, see [Parts](/papermario-dx/battles/actors/parts/).
+
+## Element immunity flags
+
+Set `.elementImmunityFlags` on the `ActorPartBlueprint` to block HP loss whenever **any** listed flag matches. Use attack flags here, for instance `.elementImmunityFlags = DAMAGE_TYPE_FIRE`. Combine flags with `|`.
+
+Unlike a defense value, this check still matches the fire and jump combination above. For an otherwise damaging hit, the game skips the damage number and HP loss but still sends the hit event to the [event handler](/papermario-dx/battles/actors/handling-events/). Use this when an enemy should react to a hit without losing HP.
+
+## Elemental events
+
+Fire and blast attacks send burn events to [the event handler](/papermario-dx/battles/actors/handling-events/) in place of the usual hit and death events:
+
+| Usual event | Fire or blast event |
+|-------------|---------------------|
+| `EVENT_HIT` | `EVENT_BURN_HIT` |
+| `EVENT_DEATH` | `EVENT_BURN_DEATH` |
+
+To play the burn animations, handle these events with `EVS_Enemy_BurnHit`.
+
+When an actor's contact attack touches an electrified target, such as the player under the Static status, the attacker gets hurt and receives `EVENT_SHOCK_HIT`, or `EVENT_SHOCK_DEATH` if the shock defeats it. Handle these events with `EVS_Enemy_ShockHit`.

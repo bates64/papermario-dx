@@ -5,29 +5,24 @@ sidebar:
   order: 1
 ---
 
-Each sound effect, song, and ambient sound is a file in `audio/`, with a constant, such as `SOUND_SHOP_BELL`, that your code plays it with.
+EVT scripts and C code refer to audio files by the uppercase filename without the extension. The folder determines the prefix.
 
 ## What is in the audio folder
 
-| Path | What it holds |
-| --- | --- |
-| `audio/sfx/` | The sound effects, a file each, named after their sounds |
-| `audio/sfx/envelopes/` | The press envelopes that sequenced sound effects share, a file each |
-| `audio/songs/` | The songs, as `.bgm` files that open in the Song Editor, each named after its song |
-| `audio/mseq/` | The ambient sounds, as MSEQ files named after their sounds, and the radio's four stations |
-| `audio/bank/NAME/` | A sound bank: a `sound_bank.xml` file and a WAV file for each sample, which you edit in the Sound editor. The bank is always loaded unless a song or the radio loads it. |
-| `audio/presets.xml`, `audio/drums.xml` | Instruments and drums that songs select by ID |
+| Task | File | Constant |
+| --- | --- | --- |
+| [Make a sound effect](/papermario-dx/audio/sound-effects/) | `audio/sfx/coin_pickup.xml` | `SOUND_COIN_PICKUP` |
+| [Import a song](/papermario-dx/audio/songs/) | `audio/songs/toad_town.bgm` | `SONG_TOAD_TOWN` |
+| [Edit an ambient sound](/papermario-dx/audio/ambient-sounds/) | `audio/mseq/lava_1.xml` | `AMBIENT_LAVA_1` |
+
+Each [sound bank](/papermario-dx/audio/instruments/) has a folder in `audio/bank/` containing `sound_bank.xml` and WAV samples. Songs select instruments and drums by ID from `audio/presets.xml` and `audio/drums.xml`. Sequenced sound effects share press envelopes in `audio/sfx/envelopes/`.
+
+## Which samples are available?
+
+Sound effects and ambient sounds need samples that stay in memory. When a song or [the radio](/papermario-dx/audio/ambient-sounds/#the-radio) loads a bank, the game only loads it for playback. Assigning that bank to a song can break sound effects that use any sample in it. Keep instruments for songs in separate banks.
 
 ## Names and constants
 
-Sounds, songs, and ambient sounds are named after their files. A constant is the file name in uppercase, with a prefix:
+Start a sound effect, song, or ambient sound filename with a lowercase letter. Use only lowercase letters, digits, and underscores before the extension.
 
-| Folder | Prefix | Example |
-| --- | --- | --- |
-| `audio/sfx/` | `SOUND_` | `coin_pickup.xml` becomes `SOUND_COIN_PICKUP` |
-| `audio/songs/` | `SONG_` | `toad_town.bgm` becomes `SONG_TOAD_TOWN` |
-| `audio/mseq/` | `AMBIENT_` | `lava_1.xml` becomes `AMBIENT_LAVA_1` |
-
-File names must start with a lowercase letter and contain only lowercase letters, digits, and underscores.
-
-If you delete one of the game's sounds, songs, or ambient sounds, its constant no longer exists, so change the code that uses it first.
+Before deleting or renaming a file, update any scripts and C code that use its constant. For build errors, see [Audio troubleshooting](/papermario-dx/audio/troubleshooting/).

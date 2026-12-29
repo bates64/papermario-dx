@@ -1,3 +1,8 @@
+/// [EVT scripts](/papermario-dx/evt-scripts/) use these commands for
+/// [variables](/papermario-dx/evt-scripts/variables/), [conditions](/papermario-dx/evt-scripts/conditions/),
+/// [loops](/papermario-dx/evt-scripts/loops/), [threads](/papermario-dx/evt-scripts/threads/), and [C
+/// functions](/papermario-dx/evt-scripts/call-c/).
+
 #ifndef _SCRIPT_API_MACROS_H_
 #define _SCRIPT_API_MACROS_H_
 
@@ -61,8 +66,7 @@ extern "C" {
 
 // This fixes an issue with fixed point numbers not being correct. Potentially a truncation vs round difference.
 #define FLOAT_ROUND(x) ((x) >=0 ? (f64)((x) + 0.9) : (f64)(x))
-/// @deprecated EVT commands in C take decimal numbers as they are. Use Float in C arrays that a script reads with
-/// UseFBuf.
+/// @deprecated In EVT commands, pass decimal values directly. Keep `Float` in C arrays read by [`UseFBuf`].
 #define Float(DOUBLE)  ((Bytecode)FLOAT_ROUND(((DOUBLE) * 1024.0f)) - EVT_FIXED_OFFSET)
 
 /// Programmatically converts Float --> f32
@@ -71,9 +75,7 @@ extern "C" {
 /// Programmatically converts f32 --> Float
 #define FLOAT_TO_FIXED(x) ((s32)((x) * 1024.0f) - EVT_FIXED_OFFSET)
 
-/// Address/pointer constant.
-/// @deprecated EVT commands in C take structs as they are, and pass their address. For a variable that isn't a struct
-/// or an array, such as an s32, use &.
+/// @deprecated Pass structs and arrays directly to EVT commands. For other variables, pass the address with `&`.
 #define Ref(sym) ((Bytecode) &(sym))
 
 // A number that fits neither a Float nor an integer above the variable ranges calls evt_float_argument_out_of_range,
@@ -370,15 +372,13 @@ typedef b32 (*EvtPredicateF6Func)(f32, f32, f32, f32, f32, f32);
 /// The following subset of EVT commands are blocking:
 /// - ExecWait
 /// - Wait
-/// - Wait_SECONDS
+/// - WaitSecs
 /// - Call (if function returns ApiStatus_BLOCK)
 
-/// Signals the end of EVT script data. A script missing this will likely crash on load.
+/// Marks the end of the script data. If the interpreter reaches `End`, it ends the script and runs any cleanup.
 #define End                                 EVT_CMD(EVT_OP_END),
 
-/// Kills the current EVT script.
-/// A script missing a return will live - but do nothing - forever, or until something else kills it (e.g. leaving the
-/// map).
+/// Ends the script and runs any cleanup after `Finally`.
 #define Return                              EVT_CMD(EVT_OP_RETURN),
 
 /// Marks the start of a synchronous cleanup tail for the script.
@@ -733,8 +733,7 @@ extern "C++" template <typename T> consteval s32 evt_mem_type() {
 /// Loads an s32 array pointer into the current script for use with `ArrayVar(INDEX)`.
 #define UseArray(INT_PTR)                   EVT_CMD(EVT_OP_USE_ARRAY, INT_PTR),
 
-/// Loads an s32 array pointer into the current script for use with `UF(INDEX)`.
-/// Flags are stored in a 'packed' structure where indices refer to bits.
+/// Selects an `s32` array of packed flags. `ArrayFlag(INDEX)` addresses a single bit.
 #define UseFlagArray(PACKED_FLAGS_PTR)      EVT_CMD(EVT_OP_USE_FLAGS, PACKED_FLAGS_PTR),
 
 /// Allocates a new array of the given size for use with `ArrayVar(INDEX)`.
@@ -841,7 +840,7 @@ extern "C++" template <typename T> consteval s32 evt_mem_type() {
 /// Sets the current script's priority. Higher-priority scripts execute before lower-priority scripts on each frame.
 #define SetPriority(PRIORITY)               EVT_CMD(EVT_OP_SET_PRIORITY, PRIORITY),
 
-/// Sets the current script's timescale. This is a multiplier applied to Wait and Wait_SECONDS.
+/// Sets the current script's timescale. This is a multiplier applied to Wait and WaitSecs.
 #define SetTimescale(TIMESCALE)             EVT_CMD(EVT_OP_SET_TIMESCALE, TIMESCALE),
 
 /// Sets the current script's group. Group value meanings are currently not known.
@@ -884,7 +883,7 @@ extern "C++" template <typename T> consteval s32 evt_mem_type() {
 /// Child threads are killed if the parent script dies, so the following script does NOT set the player's position:
 ///
 ///     ChildThread
-///         Wait_SECONDS(1)                 // child thread will be killed whilst waiting
+///         WaitSecs(1)                     // The parent ends during this wait.
 ///         Call(SetPlayerPos, NPC_DISPOSE_LOCATION) // will not be executed
 ///     EndChildThread
 ///     Return                              // parent script dies
@@ -897,23 +896,12 @@ extern "C++" template <typename T> consteval s32 evt_mem_type() {
 /// Waits until all direct ChildThread children of the current script have finished.
 #define AwaitChildren                       EVT_CMD(EVT_OP_AWAIT_CHILDREN),
 
-/// Calls a given C EVT API function with any number of arguments.
-///
-/// An API function has the following signature:
-///
-///     ApiStatus ApiFunction(Evt* script, s32 isInitialCall);
-///
-/// This function could then be called with the following command:
-///
-///     Call(ApiFunction)
-///
-/// The given arguments can be accessed from the API function using `script->ptrReadPos`.
+/// Calls an [API function](/papermario-dx/evt-scripts/call-c/#api-functions). If it returns [`ApiStatus_BLOCK`],
+/// the script retries the call on the next frame. For ordinary C functions, use [`Invoke`] or [`Eval`].
 #define Call(FUNC, ARGS...)                 EVT_CMD(EVT_OP_CALL, FUNC, ##ARGS),
 
-/// Calls a C function with integer arguments and stores its return value.
-///
-/// The function must return s32 and take exactly the supplied number of s32 arguments.
-/// The function is called synchronously and cannot block script execution.
+/// `Eval(OUT, FUNC, ...)` calls `FUNC` synchronously and stores the result in `OUT`.
+/// `FUNC` must return `s32` and take zero to six `s32` arguments. Supply exactly the arguments it declares.
 #define Eval(ARGS...)                       VFUNC(Eval, ARGS)
 #define Eval2(OUT, FUNC)                    EVT_CMD(EVT_OP_EVAL, OUT, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtEval0Func)),
 #define Eval3(OUT, FUNC, A)                 EVT_CMD(EVT_OP_EVAL, OUT, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtEval1Func), A),
@@ -923,10 +911,8 @@ extern "C++" template <typename T> consteval s32 evt_mem_type() {
 #define Eval7(OUT, FUNC, A, B, C, D, E)     EVT_CMD(EVT_OP_EVAL, OUT, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtEval5Func), A, B, C, D, E),
 #define Eval8(OUT, FUNC, A, B, C, D, E, F)  EVT_CMD(EVT_OP_EVAL, OUT, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtEval6Func), A, B, C, D, E, F),
 
-/// Calls a C function with float arguments and stores its float return value.
-///
-/// The function must return f32 and take exactly the supplied number of f32 arguments.
-/// The function is called synchronously and cannot block script execution.
+/// `EvalF(OUT, FUNC, ...)` calls `FUNC` synchronously and stores the result in `OUT`.
+/// `FUNC` must return `f32` and take zero to six `f32` arguments. Supply exactly the arguments it declares.
 #define EvalF(ARGS...)                      VFUNC(EvalF, ARGS)
 #define EvalF2(OUT, FUNC)                   EVT_CMD(EVT_OP_EVALF, OUT, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtEvalF0Func)),
 #define EvalF3(OUT, FUNC, A)                EVT_CMD(EVT_OP_EVALF, OUT, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtEvalF1Func), A),
@@ -936,10 +922,8 @@ extern "C++" template <typename T> consteval s32 evt_mem_type() {
 #define EvalF7(OUT, FUNC, A, B, C, D, E)    EVT_CMD(EVT_OP_EVALF, OUT, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtEvalF5Func), A, B, C, D, E),
 #define EvalF8(OUT, FUNC, A, B, C, D, E, F) EVT_CMD(EVT_OP_EVALF, OUT, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtEvalF6Func), A, B, C, D, E, F),
 
-/// Calls a C function with integer arguments and no return value.
-///
-/// The function must return void and take exactly the supplied number of s32 arguments.
-/// The function is called synchronously and cannot block script execution.
+/// `Invoke(FUNC, ...)` calls `FUNC` synchronously.
+/// `FUNC` must return `void` and take zero to six `s32` arguments. Supply exactly the arguments it declares.
 #define Invoke(ARGS...)                     VFUNC(Invoke, ARGS)
 #define Invoke1(FUNC)                       EVT_CMD(EVT_OP_INVOKE, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtInvoke0Func)),
 #define Invoke2(FUNC, A)                    EVT_CMD(EVT_OP_INVOKE, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtInvoke1Func), A),
@@ -949,10 +933,8 @@ extern "C++" template <typename T> consteval s32 evt_mem_type() {
 #define Invoke6(FUNC, A, B, C, D, E)        EVT_CMD(EVT_OP_INVOKE, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtInvoke5Func), A, B, C, D, E),
 #define Invoke7(FUNC, A, B, C, D, E, F)     EVT_CMD(EVT_OP_INVOKE, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtInvoke6Func), A, B, C, D, E, F),
 
-/// Calls a C function with float arguments and no return value.
-///
-/// The function must return void and take exactly the supplied number of f32 arguments.
-/// The function is called synchronously and cannot block script execution.
+/// `InvokeF(FUNC, ...)` calls `FUNC` synchronously.
+/// `FUNC` must return `void` and take zero to six `f32` arguments. Supply exactly the arguments it declares.
 #define InvokeF(ARGS...)                    VFUNC(InvokeF, ARGS)
 #define InvokeF1(FUNC)                      EVT_CMD(EVT_OP_INVOKEF, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtInvokeF0Func)),
 #define InvokeF2(FUNC, A)                   EVT_CMD(EVT_OP_INVOKEF, EVT_CHECK_FUNC_SIGNATURE(FUNC, EvtInvokeF1Func), A),
@@ -1098,7 +1080,10 @@ extern "C++" template <typename T> consteval s32 evt_mem_type() {
 
 /****** COMMON SCRIPTS ************************************************************************************************/
 
+/// Runs the branch if `b` is nonzero.
 #define IfTrue(b)  IfNe(b, 0)
+
+/// Runs the branch if `b` is zero.
 #define IfFalse(b) IfEq(b, 0)
 
 /// Exit scripts: the player leaves through `exit`, one of this map's entry markers, such as `$West`, to `dest`, an

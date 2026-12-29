@@ -1,0 +1,29 @@
+---
+title: Texture panning
+sidebar:
+  order: 11
+---
+
+A **texture panner** scrolls a [texture](/papermario-dx/maps-and-stages/textures/) across a model by changing the texture coordinates. Models that share a panner scroll together.
+
+## Assigning a panner
+
+Use `Call(SetTexPanner, modelID, pannerID)` with a `MODEL_` constant from the [map header](/papermario-dx/maps-and-stages/maps/#map-files) or [stage header](/papermario-dx/maps-and-stages/battle-stages/#stage-settings). Maps and battle stages each have 16 panners, `TEX_PANNER_0` through `TEX_PANNER_F`.
+
+## Setting the scroll speed
+
+The macros in `tex_pan.h` write to `LVar0` through `LVarD`. A [`Thread` block](/papermario-dx/evt-scripts/threads/) keeps those writes local.
+
+After the macros, start `Exec(EVS_UpdateTexturePan)` in the same block. One script updates all models assigned to the panner. It runs continuously, so `ExecWait` would block the caller.
+
+| Macro | Setting |
+| --- | --- |
+| `TEX_PAN_PARAMS_ID` | Panner ID. Set this first because it resets the wrap interval to `0x20000`. |
+| `TEX_PAN_PARAMS_MAX` | Optional override for the wrap interval. |
+| `TEX_PAN_PARAMS_STEP` | Amount added on each update. A negative step reverses the direction. A zero step stops movement on that axis. |
+| `TEX_PAN_PARAMS_FREQ` | Number of frames between updates. A value of `1` updates every frame. |
+| `TEX_PAN_PARAMS_INIT` | Starting offsets. |
+
+`STEP`, `FREQ`, and `INIT` take the main U and V values followed by the auxiliary U and V values. U runs horizontally and V vertically. A step of `1024` moves one texel per update. For a single texture, set both auxiliary steps to zero.
+
+For an example, see how [the `tik_05` battle stage scrolls the waterfall textures](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/battle/stage/tik_05/main.c#L5).

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 235" width="580" height="235" role="img" aria-labelledby="title">
+  <title id="title">In kmr_05, one Paragoomba NPC starts a battle with two Paragoombas. The stage override replaces kmr_04 with kmr_05.</title>
+  <style>
+    svg { --base: #eff1f5; --ink: #4c4f69; --blue: #1e66f5; --peach: #fe640b; --teal: #179299; color-scheme: light dark }
+    @media (prefers-color-scheme: dark) { svg { --base: #1e1e2e; --ink: #cdd6f4; --blue: #89b4fa; --peach: #fab387; --teal: #94e2d5 } }
+    text { font: 15px system-ui, sans-serif; text-anchor: middle; fill: var(--ink) }
+    path, circle { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round }
+    #wing, #paragoomba path { stroke-width: 2.2; stroke: currentColor; fill: color-mix(in srgb, currentColor 26%, var(--base)) }
+    .code { font: 14px ui-monospace, monospace }
+    .map { stroke: var(--blue) }
+    .battle { stroke: var(--peach) }
+    .stage { stroke: var(--teal) }
+    .ground { fill: var(--teal); fill-opacity: .15; stroke: var(--teal) }
+  </style>
+  <defs>
+    <path id="wing" d="M0 0C-3 -14 13 -18 24 -34C31 -44 36 -29 29 -19C40 -24 38 -11 28 -7C37 -4 27 5 16 5Q6 5 0 0Z"/>
+    <g id="paragoomba" transform="scale(.58)">
+      <use href="#wing" transform="translate(-27 -1) scale(-1 1)"/>
+      <use href="#wing" x="27" y="-1"/>
+      <path d="M-5 14C-13 9 -29 17 -28 25C-27 32 -9 30 -3 27L0 22L3 27C9 30 27 32 28 25C29 17 13 9 5 14Z"/>
+      <path d="M-13 2C-20 18 -10 22 0 22S20 18 13 2Z"/>
+      <path d="M0 -30C-11 -30 -15 -24 -21 -15C-25 -9 -34 -3 -32 4C-30 12 -17 10 -10 9Q0 8 10 9C17 10 30 12 32 4C34 -3 25 -9 21 -15C15 -24 11 -30 0 -30Z"/>
+    </g>
+  </defs>
+  <text class="code" x="290" y="24" textLength="544" lengthAdjust="spacingAndGlyphs">NPC_GROUP(NpcData_Paragoomba, "kmr_part_1:paragoomba_2", "kmr_05")</text>
+  <path class="map" d="M101 31V36H248V31M174 36L95 62V70"/>
+  <path class="battle" d="M266 31V36H471V31M368 36L290 62V70"/>
+  <path class="stage" d="M488 31V36H554V31M521 36L487 62V70"/>
+  <text x="95" y="90">Map NPC</text>
+  <text x="290" y="90">Battle area and formation</text>
+  <text x="487" y="90">Stage override</text>
+  <use href="#paragoomba" style="color: var(--blue)" x="95" y="137"/>
+  <use href="#paragoomba" style="color: var(--peach)" x="246" y="137"/>
+  <use href="#paragoomba" style="color: var(--peach)" x="334" y="137"/>
+  <path class="ground" d="M415 137L487 108 559 137 487 166Z"/>
+  <text class="code" x="487" y="141">kmr_05</text>
+  <text x="95" y="193">One Paragoomba</text>
+  <text x="95" y="214">on the map</text>
+  <text x="290" y="193">Two Paragoombas</text>
+  <text x="290" y="214">in battle</text>
+  <text x="487" y="193">Overrides the default</text>
+  <text x="487" y="214">kmr_04</text>
+</svg>

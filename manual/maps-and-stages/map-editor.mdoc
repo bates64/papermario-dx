@@ -1,0 +1,37 @@
+---
+title: Map editor
+sidebar:
+  order: 3
+---
+
+In the **Filesystem**, select a [map](/papermario-dx/maps-and-stages/maps/) or [battle stage](/papermario-dx/maps-and-stages/battle-stages/) folder to open the map editor. Select the arrow next to the folder name to see the files inside, including `main.c`.
+
+The **Outline** separates visible geometry from collision, camera zones, and markers. On a map, a floor model, its collider, and a camera zone can occupy the same space.
+
+| Outline tab | Contents |
+| --- | --- |
+| [Models](/papermario-dx/maps-and-stages/models/) | Visible geometry and textures |
+| [Colliders](/papermario-dx/maps-and-stages/colliders/) | Solid surfaces and hazards. On maps, colliders can also activate [triggers](/papermario-dx/world/triggers/). |
+| [Zones](/papermario-dx/world/camera/#camera-zones) | Regions that control the camera on maps |
+| [Markers](/papermario-dx/maps-and-stages/markers/) | Named positions and shapes for scripts, lights, and map objects |
+
+<!-- TODO: screenshot of Diorama64 with the Outline, viewport, and properties card. Label the floor model, floor collider, and camera zone separately. -->
+
+## Viewport controls
+
+| Control | Action |
+| --- | --- |
+| Hold **Shift** and move the mouse | Look around in the perspective view. |
+| Hold **Shift** and use **W**, **A**, **S**, **D** | Move the editor camera. Hold the left mouse button to move faster or the right button to move slower. |
+| **Four views** | Show the perspective and orthographic views together. |
+| **C** | Center the view on the selection. |
+| **F** | Switch between one view and four views. |
+| **F1**, **F2**, **F3**, **F4** | Toggle models, colliders, zones, and markers, respectively. |
+
+## Editing objects
+
+**Select** mode edits **Objects** (**1**), **Triangles** (**2**), **Vertices** (**3**), or **Points** (**4**). The selection determines which properties appear in the editor. On a map, clear the selection for [map settings](/papermario-dx/maps-and-stages/maps/#map-settings).
+
+Select an object in the viewport or **Outline**. Drag an axis of the move gizmo to move the selection along that axis. The **Map > Grid** and **Map > Snap** menus control spacing and alignment.
+
+**Texture** mode [assigns images to models](/papermario-dx/maps-and-stages/textures/). **Paint** mode changes vertex colors.

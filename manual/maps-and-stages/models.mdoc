@@ -1,0 +1,39 @@
+---
+title: Models
+sidebar:
+  order: 4
+---
+
+A **model** is a mesh of triangles in a [map](/papermario-dx/maps-and-stages/maps/) or [battle stage](/papermario-dx/maps-and-stages/battle-stages/). Each model can use a [texture](/papermario-dx/maps-and-stages/textures/) and a render mode. On maps, [colliders](/papermario-dx/maps-and-stages/colliders/) define where the player can walk.
+
+## Creating geometry
+
+In the [map editor](/papermario-dx/maps-and-stages/map-editor/), open **Models** in the **Outline**. Right-click a group to add geometry to it.
+
+| Command | Result |
+| --- | --- |
+| **New Primitive...** | A mesh based on a geometric shape. Set the dimensions in the preview. |
+| **New from Triangles...** | Geometry based on the selected triangles. |
+| **Import...** | Geometry from a prefab, OBJ, FBX, glTF, or GLB file. |
+
+To give a floor collision, select its triangles, then right-click a group under **Colliders** and select **New from Triangles...**. Set **Make** to **Copy mesh** and select **Create**. The collider remains separate from the model. For a moving floor, [attach the collider to the model](/papermario-dx/maps-and-stages/model-transforms/#moving-colliders).
+
+## Groups
+
+**New Group** adds a branch to the model tree. To reorganize existing models, select them, right-click the destination group, and select **Move Selected Here**. Group members keep their individual names and textures.
+
+In an EVT script, `EnableModel` controls visibility for one model and `EnableGroup` controls a whole group. Both take a `MODEL_` constant and `true` or `false`. Hiding geometry leaves collision active.
+
+[Rooms](/papermario-dx/world/rooms/) use groups to hide walls and roofs. [Model transforms](/papermario-dx/maps-and-stages/model-transforms/) move, rotate, or scale a group at runtime.
+
+## Render mode
+
+Set **Render mode** in the model properties. To change several models together, select them and use **Set Render Mode...**.
+
+| Mode | Use |
+| --- | --- |
+| **Surface_OPA** | Opaque surfaces |
+| **AlphaTest** | Cutouts with transparent and opaque pixels |
+| **Surface_XLU_Layer1** | Translucent surfaces |
+
+For a face visible from the wrong side, select the triangles and use **Invert Normals**.

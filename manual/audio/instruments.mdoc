@@ -2,7 +2,7 @@
 title: Instruments and sound banks
 description: Tune and loop an instrument in the Sound editor, and add instruments for songs to a sound bank of your own.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 A **sound bank** is a folder in `audio/bank/`, such as `audio/bank/SYS2/`, that holds up to 16 instruments. Each instrument is a mono WAV sample plus its tuning, an optional loop, and an envelope that shapes its volume. The bank's `sound_bank.xml` file lists its instruments and envelopes. Sound effects, ambient sounds, and songs play samples through the instruments in banks.
@@ -20,7 +20,7 @@ Open a sample's WAV file in a bank's folder to edit it in the Sound editor. For 
 
 To change part of the sample, select it on the waveform and right-click the selection. The menu has **Crop to Selection**, **Fade In**, **Fade Out**, **Normalize**, **Louder (+3 dB)**, and **Quieter (−3 dB)**. If the sample's rate is higher than 32 kHz, the rate the game plays sound at, select **Convert to 32 kHz**.
 
-To replace a sample, drag a WAV file with the same name from your file manager onto the bank's folder in the Filesystem. The file must be mono, 16-bit PCM.
+To replace a sample, drag a WAV file with the same name from your file manager onto the bank's folder in the **Filesystem**. The file must be mono, 16-bit PCM.
 
 ## Loop a sample
 
@@ -30,41 +30,23 @@ To replace a sample, drag a WAV file with the same name from your file manager o
 3. Drag the loop marker to where the loop starts, or select the part of the waveform to loop from, right-click it, and select **Loop From Here**. The loop runs from there to the end of the sample.
 {% /steps %}
 
-In the bank's folder, a looping instrument has two WAV files: one for the part before the loop and one for the loop. The instrument's `loop` attribute in `sound_bank.xml` names the loop's file. The Sound editor names a new loop's file after the sample, such as `hum_loop.wav` for `hum.wav`.
+Select **Play** and listen past the loop point. The beginning should play once. Only the section from the marker to the end should repeat.
+
+Saving a loop splits the sample into two WAV files. The opening keeps the original filename. The repeating section uses the suffix `_loop.wav`. The `loop` attribute in `sound_bank.xml` names the second file.
+
+<!-- TODO: screenshot of Diorama64's waveform with the loop marker, labeling the opening hum.wav and the repeating hum_loop.wav. -->
+
+For a sound effect, save the sample and [test the sound in game](/papermario-dx/audio/sound-effects/#testing-a-sound-effect).
 
 ## Adding an instrument for songs
 
 A song can play instruments from banks that it loads, so its samples don't have to be in a bank that's always loaded. Give these samples a bank of their own. Don't add them to an `SFX` bank, because a bank that a song loads isn't always loaded, and sound effects can't play from it.
 
 {% steps %}
-1. In the Filesystem, right-click `audio/bank` and select **New > Folder**. Name the folder after the bank, with four characters at most, such as `MUS1`.
-2. Drag your WAV file from your file manager onto the folder. The file must be mono, 16-bit PCM, and named in snake case, such as `chime.wav`. No other bank can have a sample with the same name.
-3. Copy `sound_bank.xml` from another bank, paste it into your folder, and replace its contents with this:
-
-    ```xml
-    <?xml version="1.0" encoding="UTF-8"?>
-    <SoundBank>
-        <Instruments>
-            <Instrument wav="chime" envName="env1" keyBase="4800"/>
-        </Instruments>
-        <Envelopes>
-            <Envelope envName="env1">
-                <Commands>
-                    <Press>
-                        <Point duration="0" volume="7F"/>
-                        <End/>
-                    </Press>
-                    <Release>
-                        <Point duration="120ms" volume="00"/>
-                        <End/>
-                    </Release>
-                </Commands>
-            </Envelope>
-        </Envelopes>
-    </SoundBank>
-    ```
-
-4. Open `chime.wav` and set its root note and loop in the Sound editor.
+1. In **Filesystem**, right-click `audio/bank` and select **New > Folder**. Bank names can have up to four characters.
+2. Drag the WAV file into the folder. Use mono, 16-bit PCM and a unique file name in snake case.
+3. Copy `sound_bank.xml` from another bank. In `Instruments`, keep one `Instrument` per sample. Set `wav` to the file name without `.wav` and `envName` to the name of an envelope in `Envelopes`.
+4. Open the sample in the Sound editor and set its root note and loop.
 5. Select **Game > Play**, so that the Song Editor lists the new instrument. Then [choose it for your song](/papermario-dx/audio/songs/#loading-extra-sound-banks-with-a-song).
 {% /steps %}
 
@@ -72,7 +54,7 @@ To add more samples to the bank, add an `Instrument` element for each one at the
 
 ## Adding an envelope
 
-The Sound editor's **Envelope** list shows the envelopes in the bank's `sound_bank.xml`. To add one, add an `Envelope` element to `Envelopes` with a new `envName`. `env1` in the example above holds the volume at full (`7F`) while a note is held, and fades it to silence in 120 milliseconds after the note is released. The game's banks, such as `audio/bank/SYS2/sound_bank.xml`, have more envelopes to copy.
+The Sound editor lists envelopes from the bank's `sound_bank.xml`. Add an `Envelope` to `Envelopes` with a unique `envName`. `Press` controls the volume while the note plays. `Release` controls how the sound fades when the note ends. For examples of both curves, see `audio/bank/SYS2/sound_bank.xml`.
 
 ## Limits
 

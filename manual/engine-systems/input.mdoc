@@ -1,0 +1,31 @@
+---
+title: Controller input
+sidebar:
+  order: 3
+---
+
+**Game > Remap Controls...** in Diorama64 shows the keyboard and controller bindings for each N64 input. The game reads controller input before updating [workers](/papermario-dx/engine-systems/workers/) and EVT scripts. The fields below belong to `gGameStatusPtr`. Index `0` selects the first controller.
+
+## Buttons
+
+Test a button mask with bitwise `&`. The choice of field determines how often the test succeeds.
+
+| Field | When a button bit is set |
+| --- | --- |
+| `pressedButtons[0]` | On the frame the button goes down |
+| `curButtons[0]` | Every frame the button is down |
+| `heldButtons[0]` | On the initial press, then at repeat intervals after a delay |
+
+Changing the combination of pressed buttons restarts the repeat delay. For an example of reacting once per press, see [the Star Ship skip input check](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/hos/hos_20/starship.c#L7).
+
+## Control Stick
+
+`stickX[0]` is positive to the right. `stickY[0]` is positive upward. The game removes a dead zone of four units on each axis.
+
+Beyond 32 units from center on either adjusted axis, the game sets the corresponding `BUTTON_STICK_LEFT`, `BUTTON_STICK_RIGHT`, `BUTTON_STICK_UP`, or `BUTTON_STICK_DOWN` bit. These bits use the same button fields as physical buttons.
+
+## Disabling player control
+
+`Call(DisablePlayerInput, true)` suspends normal player and partner controls. The controller fields remain available to custom input handlers. Each disable increments a counter and needs a matching `Call(DisablePlayerInput, false)`. Control returns when the counter reaches zero.
+
+[Scenes](/papermario-dx/world/scenes/#player-input-and-camera-control) can restore control in a `Finally` block.

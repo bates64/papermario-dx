@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 345" width="580" height="345" role="img" aria-labelledby="title">
+  <title id="title">The building group contains the walls, roof, door, and a furniture subgroup with a table and chairs. The doorway colliders face in opposite directions.</title>
+  <style>
+    svg { --ink: #4c4f69; --blue: #1e66f5; --peach: #fe640b; --teal: #179299; --base: #eff1f5; color-scheme: light dark }
+    @media (prefers-color-scheme: dark) { svg { --ink: #cdd6f4; --blue: #89b4fa; --peach: #fab387; --teal: #94e2d5; --base: #1e1e2e } }
+    text { font: 15px system-ui, sans-serif; fill: var(--ink) }
+    path { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-linejoin: round }
+    .building { fill: var(--blue); fill-opacity: .12; stroke: var(--blue) }
+    .furniture { fill: color-mix(in srgb, var(--teal) 22%, var(--base)); stroke: var(--teal) }
+    .legs { stroke: var(--teal); stroke-width: 2.5 }
+    .collider { stroke: var(--peach); fill: var(--peach); fill-opacity: .2 }
+    .direction { stroke: var(--peach); stroke-width: 2.5; marker-end: url(#tip) }
+    .tree { stroke-opacity: .65 }
+  </style>
+  <defs>
+    <marker id="tip" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="12" refY="5" orient="auto">
+      <path style="fill: var(--peach); stroke: none" d="M0 0L12 5 0 10Z"/>
+    </marker>
+    <g id="chair">
+      <path class="legs" d="M-16 0V17M0 9V26M16 0V17"/>
+      <path class="furniture" d="M-18 0L0 -10 18 0 0 10Z"/>
+      <path class="furniture" d="M-18 0V-25L0 -35V-10Z"/>
+    </g>
+  </defs>
+  <path class="building" d="M20 168L168 82.5 352 188.7 204 274.2Z"/>
+  <path class="building" d="M20 168V98L168 12.5V82.5Z"/>
+  <path class="building" d="M168 82.5V12.5L352 118.7V188.7Z"/>
+  <path class="building" d="M204 274.2L352 188.7V167.7L204 253.2Z"/>
+  <path class="building" d="M20 168V98L82 133.8V203.8Z"/>
+  <path class="building" d="M144 239.6V169.6L204 204.2V274.2Z"/>
+  <use href="#chair" x="164" y="112"/>
+  <path class="legs" d="M172 132V163M215 157V188M250 137V168"/>
+  <path class="furniture" d="M168 131L207 108.5 254 135.6 215 158.1Z"/>
+  <path class="furniture" d="M168 131V137L215 164.1 254 141.6V135.6L215 158.1Z"/>
+  <use href="#chair" transform="translate(260 168) scale(-1 1)"/>
+  <path class="collider" d="M92 198V139L154 174.8V233.8Z"/>
+  <path class="collider" d="M72 209.6V150.6L134 186.4V245.4Z"/>
+  <path class="direction" d="M123 186.4L174 157"/>
+  <path class="direction" d="M103 198L52 227.4"/>
+  <path d="M81 217V277M153 231L242 282V304"/>
+  <text x="19" y="296">Outside collider</text>
+  <text x="194" y="324">Inside collider</text>
+  <rect x="377" y="47" width="13" height="13" rx="2" fill="var(--blue)"/>
+  <text x="399" y="59">Building group</text>
+  <path class="tree" d="M383 70V194H403M383 92H403M383 126H403M383 160H403M413 207V262H433M413 228H433"/>
+  <text x="411" y="97">Walls</text>
+  <text x="411" y="131">Roof</text>
+  <text x="411" y="165">Door</text>
+  <rect x="407" y="187" width="13" height="13" rx="2" fill="var(--teal)"/>
+  <text x="428" y="199">Furniture group</text>
+  <text x="441" y="233">Table</text>
+  <text x="441" y="267">Chairs</text>
+</svg>

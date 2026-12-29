@@ -1,0 +1,30 @@
+---
+title: Asset stack
+sidebar:
+  order: 2
+---
+
+The **asset stack** combines three folders with the same layout. Manual paths are relative to these folders. The **Filesystem** in Diorama64 shows all three layers in one tree.
+
+{% filetree %}
+- assets
+  - dx Assets DX adds or changes (**do not edit**)
+  - us Assets from the original game (**do not edit**)
+- src Mod code and assets
+  - dx
+    - config.h Mod settings
+{% /filetree %}
+
+The build uses the first match for each path, searching `src/`, then `assets/dx/`, then `assets/us/`.
+
+## Overriding assets
+
+Create new files in `src/`. To override a file from a lower layer, copy it to the same relative path in `src/` and edit the copy.
+
+## Removing assets
+
+To remove a file from a lower layer, create a `.meta` file containing `delete: true` at the same path in `src/`. For a folder, put the `.meta` file inside it.
+
+{% aside type="caution" %}
+Only create, change, or delete files in `src/`. Never edit `assets/dx/` or `assets/us/`.
+{% /aside %}

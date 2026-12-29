@@ -1,14 +1,12 @@
 ---
 title: Triggers
 sidebar:
-  order: 3
+  order: 4
 ---
 
-A trigger starts an EVT script when the player does something in a map, such as walking into a doorway, pressing A at a sign, or hammering a tree. Bind one with `BindTrigger`, usually from the map's main EVT script:
+A trigger starts an EVT script when the player does something in a map, such as walking into a doorway, pressing **A** at a sign, or hammering a tree. Bind one with `BindTrigger`, usually from the map's main EVT script.
 
-```c
-BindTrigger(EVS_ReadSign, TRIGGER_WALL_PRESS_A, COLLIDER_sign, true, 0)
-```
+Pass the script, trigger type, and collider to `BindTrigger`. For a wall press, set the fourth argument to `true` to show the interaction prompt. The last argument takes a variable to store the trigger pointer or `0` to discard it.
 
 The trigger starts its EVT script every time it happens, but never while the EVT script is still running from last time. To stop the trigger, use `Unbind` in the EVT script it started.
 
@@ -17,10 +15,10 @@ The trigger starts its EVT script every time it happens, but never while the EVT
 | `TRIGGER_FLOOR_TOUCH` | The player stands on the collider |
 | `TRIGGER_FLOOR_ABOVE` | The player is on or above the collider, such as at a map's exit |
 | `TRIGGER_FLOOR_JUMP` | The player jumps onto the collider |
-| `TRIGGER_FLOOR_PRESS_A` | The player presses A while standing on the collider |
+| `TRIGGER_FLOOR_PRESS_A` | The player presses **A** while standing on the collider |
 | `TRIGGER_WALL_TOUCH` | The player walks into the collider |
 | `TRIGGER_WALL_PUSH` | The player keeps pushing against the collider |
-| `TRIGGER_WALL_PRESS_A` | The player presses A while facing the collider |
+| `TRIGGER_WALL_PRESS_A` | The player presses **A** while facing the collider |
 | `TRIGGER_WALL_HAMMER` | The player hammers the collider |
 | `TRIGGER_CEILING_TOUCH` | The player hits the collider from below |
 | `TRIGGER_POINT_BOMB` | Bombette explodes near a point. Instead of a collider, pass a `BombTrigger` with the point. |
@@ -29,27 +27,14 @@ The trigger starts its EVT script every time it happens, but never while the EVT
 
 ## Sharing an EVT script between triggers
 
-The EVT script a trigger starts gets the values `LVar0`, `LVar1`, and `LVar2` had when the trigger was bound. That lets one EVT script serve several triggers, such as for every bush in a map:
-
-```c
-Set(LVar0, SearchBush_Bush1)
-BindTrigger(EVS_SearchBush, TRIGGER_WALL_PRESS_A, COLLIDER_o356, true, 0)
-Set(LVar0, SearchBush_Bush2)
-BindTrigger(EVS_SearchBush, TRIGGER_WALL_PRESS_A, COLLIDER_o357, true, 0)
-```
+Each trigger captures `LVar0`, `LVar1`, and `LVar2` when the map binds it. To pass different values to the same script, set them before each `BindTrigger` call.
 
 ## Ask for an item
 
-To ask the player to choose an item, such as a key for a locked door, bind the trigger with `BindItemPrompt` instead. It takes the same first three arguments as `BindTrigger`, then the items the player can choose, as a list made with `ITEM_LIST`, a message for the partner to show when it tattles on the collider (or `0` for none), and whether the player sees a prompt when they can interact:
+`BindItemPrompt` attaches a list of eligible items to a trigger. The triggered script opens the selection with `ShowKeyChoicePopup` for keys or `ShowConsumableChoicePopup` for consumables.
 
-```c
-ITEM_LIST(KeyList, ITEM_MYSTICAL_KEY);
+Define the eligible items with `ITEM_LIST` outside the script. For a padlock, pass its creation index to `EVT_ENTITY_INDEX`. The first entity has index `0`.
 
-EvtScript EVS_BindKeyPrompt = {
-    BindItemPrompt(EVS_UnlockDoor, TRIGGER_WALL_PRESS_A, EVT_ENTITY_INDEX(0), KeyList, 0, true)
-    Return
-    End
-};
-```
+Check `LVar0` before calling `CloseChoicePopup`. If no item is available (`ITEM_CHOICE_NONE`) or the player cancels (`ITEM_CHOICE_CANCELED`), leave the lock in place. Only consume the key and unlock the door after a successful choice. Close the popup on every path.
 
-`EVT_ENTITY_INDEX(0)` binds the trigger to the first entity the map created, such as a padlock, instead of a collider. The EVT script shows the item choice itself, with `ShowKeyChoicePopup` or `ShowConsumableChoicePopup`.
+For an example of handling cancellation and consuming a key, see [the ruins door script](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/isk/isk_02/lock.c#L5).

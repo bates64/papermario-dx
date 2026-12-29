@@ -1,0 +1,26 @@
+---
+title: Workers
+sidebar:
+  order: 4
+---
+
+A **worker** registers callbacks with the game loop to update game state, draw, or do both. Workers run on the game thread.
+
+## Registering a worker
+
+The worker functions are available through `common.h`. Both callbacks have the signature `void callback(void)`. Pass `nullptr` for either unused callback.
+
+| Function | When the drawing callback runs |
+| --- | --- |
+| `create_worker_scene(update, render)` | Before the engine sorts [render tasks](/papermario-dx/graphics/render-tasks/) for the current camera. |
+| `create_worker_frontUI(update, draw)` | After the 3D graphics and before the front HUD elements. The callback draws directly into the display list. |
+
+The engine updates workers before triggers and EVT scripts. Drawing starts after the first worker update, even if the update callback is `nullptr`.
+
+## Worker lifetime
+
+Register the worker once and keep the returned ID. In an [API function that blocks](/papermario-dx/evt-scripts/call-c/#waiting-across-frames), register it only when `isInitialCall` is true. Call `free_worker(workerID)` before [freeing any memory](/papermario-dx/engine-systems/memory/#lifetime) the callbacks use.
+
+World and battle workers use separate lists. A world worker stops running during battle and resumes when the game returns to the map.
+
+For an example, see how [the minigame scoreboard registers and frees a worker](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/mgm/mgm_00/scoreboard.c#L183).

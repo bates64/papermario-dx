@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 286" width="580" height="286" role="img" aria-labelledby="title">
+  <title id="title">Enemy positions run from A at the front to D at the back. Each column has a ground, air, high, and top position.</title>
+  <style>
+    svg { --ink: #4c4f69; --blue: #1e66f5; --teal: #179299; color-scheme: light dark }
+    @media (prefers-color-scheme: dark) { svg { --ink: #cdd6f4; --blue: #89b4fa; --teal: #94e2d5 } }
+    text { font: 15px system-ui, sans-serif; fill: var(--ink); text-anchor: middle }
+    .guides { fill: none; stroke: var(--ink); stroke-opacity: .45; stroke-dasharray: 3 4 }
+    .row { fill: var(--teal) }
+    .right { text-anchor: end }
+  </style>
+  <defs>
+    <g id="row" class="row">
+      <circle cx="126" r="6"/>
+      <circle cx="258" r="6"/>
+      <circle cx="390" r="6"/>
+      <circle cx="522" r="6"/>
+    </g>
+  </defs>
+  <path class="guides" d="M126 33V225M258 33V225M390 33V225M522 33V225
+                          M126 33H522M126 97H522M126 161H522M126 225H522"/>
+  <text class="right" x="79" y="38">Top</text>
+  <text class="right" x="79" y="102">High</text>
+  <text class="right" x="79" y="166">Air</text>
+  <text class="right" x="79" y="230">Ground</text>
+  <use href="#row" y="33"/>
+  <use href="#row" y="97"/>
+  <use href="#row" y="161"/>
+  <use href="#row" y="225"/>
+  <circle cx="258" cy="161" r="8" fill="var(--blue)"/>
+  <path d="M266 153L281 137" stroke="var(--ink)"/>
+  <text x="325" y="131" style="font-size: 13px">BTL_POS_AIR_B</text>
+  <text x="126" y="263">A (front)</text>
+  <text x="258" y="263">B</text>
+  <text x="390" y="263">C</text>
+  <text x="522" y="263">D (back)</text>
+</svg>

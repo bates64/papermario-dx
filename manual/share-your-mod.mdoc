@@ -4,7 +4,11 @@ sidebar:
   order: 16
 ---
 
-You share a mod as a **patch**: a file that holds only the differences between your mod and the original game. Players apply it to their own copy of Paper Mario, so you share your work without sharing the game itself.
+A `.bps` patch contains the differences between the mod and the original game. Players apply it to their own copy of Paper Mario.
+
+## Before exporting
+
+In `dx/config.h`, check the [mod name, version, and intro settings](/papermario-dx/settings/title-screen/). [Disable the in-game debug menu](/papermario-dx/debug/debug-menu/#turning-the-debug-menu-on-or-off) before building the release.
 
 ## Exporting a patch
 
@@ -14,10 +18,19 @@ You share a mod as a **patch**: a file that holds only the differences between y
 3. Select **Export**.
 {% /steps %}
 
+## Checking the patch
+
+Follow [Playing mods](/play) to apply the exported patch to an unmodified Paper Mario (US) ROM in `.z64` format. Running the patched ROM bypasses the startup shortcuts in Diorama64.
+
 ## Publishing on Star Haven
 
-[Star Haven](https://starhaven.dev) hosts mods for players to find and download. To publish yours, sign in to Star Haven and open [Share a mod](https://starhaven.dev/create). Fill in the title, the game, and a short description, select **Upload…** and choose your `.bps` patch, then select **Publish**.
+{% steps %}
+1. Sign in to [Star Haven](https://starhaven.dev) and open [Share a mod](https://starhaven.dev/create).
+2. Fill in the title, game, and a short description.
+3. Select **Upload…** and choose the tested `.bps` file.
+4. Select **Publish**.
+{% /steps %}
 
 ## Sending the patch to players
 
-You can also send players the `.bps` file yourself. To play it, they apply it to a Paper Mario (US) ROM in `.z64` format, then load the patched ROM in an emulator or on a flashcart. [Playing mods](/play) walks them through it.
+For direct downloads, send the `.bps` file with a link to [Playing mods](/play). Players need a US ROM in `.z64` format even if the project used a `.v64` or `.n64` file.

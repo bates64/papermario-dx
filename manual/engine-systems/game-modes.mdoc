@@ -1,0 +1,27 @@
+---
+title: Game modes
+sidebar:
+  order: 1
+---
+
+A **game mode** determines which update and interface drawing functions run. `get_game_mode()` returns the current [`GameMode`](/papermario-dx/reference/game_modes/#GameMode) from `game_modes.h`.
+
+## Switching modes
+
+`set_game_mode(modeID)` installs the callbacks from `GameModeTemplates` in `game_modes.c` and calls `init` immediately. The `state_*.c` files implement the modes.
+
+| Transition | Mode sequence (`GAME_MODE_` prefix omitted) |
+| --- | --- |
+| Change maps | `WORLD` → `CHANGE_MAP` → `WORLD` |
+| Return from battle | `WORLD` → `BATTLE` → `END_BATTLE` → `WORLD` |
+| Close the pause menu | `WORLD` → `PAUSE` → `UNPAUSE` → `WORLD` |
+
+A [map change](/papermario-dx/world/entries-and-exits/) resets [map variables](/papermario-dx/evt-scripts/variables/). A battle pauses world scripts and uses separate variables. On returning to the map, world scripts resume with their previous values.
+
+## Update order
+
+After reading [controller input](/papermario-dx/engine-systems/input/), `main_loop.c` updates [workers](/papermario-dx/engine-systems/workers/), triggers, EVT scripts, messages, and HUD elements before calling the `step` function for the active mode. Entities update afterward.
+
+## Drawing the interface
+
+`renderBackUI` draws the background interface. For a foreground layer, register a callback with `set_game_mode_render_frontUI`. The callback can run after the first `step`. Switching modes clears it.

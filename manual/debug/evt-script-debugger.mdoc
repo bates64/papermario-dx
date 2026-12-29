@@ -1,0 +1,44 @@
+---
+title: EVT script debugger
+sidebar:
+  order: 3
+---
+
+The EVT script debugger pauses [EVT scripts](/papermario-dx/evt-scripts/) and shows their commands and variables. It requires the [in-game debug menu](/papermario-dx/debug/debug-menu/#turning-the-debug-menu-on-or-off) to be enabled. To open it, press **D-Pad Right** while the debug menu is closed. To close it, press **D-Pad Right** or **L**.
+
+The list on the left shows every EVT script that's running. **Grp** is the EVT script's group, **Start** is the address of its first command, and **Current** is how far the current command is from the start. A paused EVT script is red.
+
+## Debugger controls
+
+| Option | What it does |
+| --- | --- |
+| **Attach** | Choose an EVT script from the list to inspect and step through. |
+| **Break** | Choose an EVT script from the list to pause. |
+| **Resume** | Choose a paused EVT script from the list to carry on. |
+| **Break All** | Pauses every EVT script. |
+| **Resume All** | Carries on every EVT script. |
+
+For **Attach**, **Break**, and **Resume**, press **D-Pad Up** or **D-Pad Down** to choose an EVT script from the list, then press **R**.
+
+## Stepping through an EVT script
+
+When you attach to an EVT script, the menu changes:
+
+| Option | What it does |
+| --- | --- |
+| **Detach** | Stops inspecting the EVT script, and goes back to the list. |
+| **Break** or **Resume** | Pauses the EVT script, or carries it on. |
+| **Step Once** | Runs the current command for one frame, then pauses. |
+| **Step Over** | Runs the current command until it finishes, then pauses. Use it for a command that takes more than one frame, such as `Wait`. |
+| **Vars** | Changes how the box shows variables: **Int**, **Fixed**, **Float**, or **Raw** (hexadecimal). |
+
+The box on the left shows **Vars** or **Disasm**. Press **D-Pad Left** or **D-Pad Right** to switch between them:
+
+- **Vars** shows [local variables](/papermario-dx/evt-scripts/variables/), `LVar0` to `LVarF`, and its four function temporaries. A value that changed since the last step is green.
+- **Disasm** shows the EVT script's commands, numbered, with the current command in green.
+
+## Script breakpoints
+
+`BreakPoint(TEXT)` pauses the script after that command when debugging is enabled. The debugger ignores `TEXT`. Select **Attach** to inspect the paused script.
+
+For a breakpoint inside a C API function, use the [Diorama64 debugger](/papermario-dx/debug/breakpoints/).

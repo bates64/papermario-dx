@@ -1,0 +1,34 @@
+---
+title: Render tasks
+sidebar:
+  order: 6
+---
+
+A **render task** schedules a drawing callback for the current camera. The engine sorts the tasks, calls the callbacks in order, then clears the queue.
+
+[HUD elements](/papermario-dx/graphics/hud-elements/) and [existing effects](/papermario-dx/graphics/effects/) can draw images and animations without a custom display list.
+
+## Queuing a render task
+
+The `RenderTask` type and `queue_render_task` are available through `common.h`. Fill in a `RenderTask` and call `queue_render_task(&task)` each time the camera draws the object.
+
+An effect can queue a task from its render callback. If no render callback exists, [register a worker](/papermario-dx/engine-systems/workers/) with `create_worker_scene`.
+
+| Field | Value |
+| --- | --- |
+| `renderMode` | A `RENDER_MODE_` constant that sets the base drawing priority. |
+| `dist` | Depth for sorting within that priority. Use `0` for a fixed priority. Map models use a [depth offset](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/engine2/model.c#L2794) between `-10000` and `0`. |
+| `appendGfx` | A callback with the signature `void callback(void* data)` that appends drawing commands. |
+| `appendGfxArg` | The pointer passed to the callback, or `nullptr` if unused. |
+
+The queue copies the task fields, so the `RenderTask` can be a local variable. Any data that `appendGfxArg` points to must remain valid until the callback runs. The engine sorts the queue before calling `appendGfx`. Tasks queued inside `appendGfx` won't run.
+
+## Building the display list
+
+A **display list** is a sequence of commands for the N64 graphics hardware. The task queue uses `renderMode` for sorting. Set the graphics state for drawing in `appendGfx`.
+
+Use `gMainGfxPos++` as the destination for each command. To call an existing display list, use `gSPDisplayList(gMainGfxPos++, list)`. The engine continues appending commands after the callback, so leave the main list open.
+
+For an example, see how [Purple Ring queues a task and passes the effect to the drawing callback](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/effects/purple_ring.c#L167).
+
+The [Nintendo 64 Programming Manual](https://ultra64.ca/files/documentation/online-manuals/man/pro-man/pro11/index11.2.html) covers building display lists in C.

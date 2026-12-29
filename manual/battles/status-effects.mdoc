@@ -1,0 +1,42 @@
+---
+title: Status effects
+sidebar:
+  order: 5
+---
+
+An attack sets the base chance and duration of a status effect. The target can resist the effect or change how long it lasts.
+
+## Applying a status
+
+Pass `DMG_STATUS_KEY(flag, turns, chance)` as the `debuffType` argument to the damage call. Use a `STATUS_FLAG_` constant for the effect and a percentage for the chance. Pass `0` as `debuffType` for no status.
+
+| Damage call | Position of `debuffType` |
+| --- | --- |
+| `PlayerDamageEnemy`, `PartnerDamageEnemy` | Fourth |
+| `EnemyDamageTarget` | Fifth |
+| `ItemDamageEnemy` | Third |
+
+For an example, see how [Sleep Stomp sets the sleep chance](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/battle/move/jump/sleep_stomp.c#L39).
+
+## Resistance and duration
+
+The actor blueprint points to an `s32` array through `.statusTable`. Each entry consists of a key followed by its value. End the array with `STATUS_END`.
+
+| Key | Value |
+| --- | --- |
+| `STATUS_KEY_` for the effect | Percentage of the base chance. A value of `0` grants immunity. A value of `100` leaves the base chance unchanged. |
+| `STATUS_TURN_MOD_` for the effect | Turns added to the base duration. Negative values shorten the effect. |
+| `STATUS_KEY_DEFAULT` | Percentage for effects without a matching chance entry. |
+| `STATUS_TURN_MOD_DEFAULT` | Turn adjustment for effects without a matching duration entry. |
+
+For an example, see [the Amazy Dayzee status table](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/battle/actor/amazy_dayzee.c#L24). Sleep has 10% of its base chance and lasts one turn less.
+
+`DMG_STATUS_IGNORE_RES(flag, turns)` skips the chance roll. Immunity and duration adjustments still apply.
+
+## Active effects and recovery
+
+Sleep, freezing, paralysis, dizziness, stop, poison, and shrink share one debuff slot. Applying another of these effects replaces the previous one. Reapplying the same effect resets its duration. The slot holds up to nine turns.
+
+`GetStatusFlags` writes the active flags for an actor to an output variable. Use `IfFlag` to test an individual flag or `STATUS_FLAGS_IMMOBILIZED` to check for immobilization.
+
+For an example, see how [the Goomba idle script pauses while the Goomba is immobilized](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/battle/actor/goomba.c#L129). Enemy scripts handle recovery through [`EVENT_RECOVER_STATUS`](/papermario-dx/battles/actors/handling-events/).

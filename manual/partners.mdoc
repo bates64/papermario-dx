@@ -1,12 +1,14 @@
 ---
 title: Partners
 sidebar:
-  order: 12
+  order: 11
 ---
 
-Each partner has a world file in `world/partner/`, such as `world/partner/kooper.c`, and a battle file in `battle/partner/`, such as `battle/partner/kooper.c`.
+Files in `world/partner/` control movement and field abilities. Files in `battle/partner/` control battle moves.
 
-## How a partner's field ability works
+To recruit an existing partner during a scene, see [Giving the player a partner](#giving-the-player-a-partner).
+
+## How partner field abilities work
 
 A world file ends with `OVL_DEF_PARTNER()`, which lists what the partner does in the world:
 
@@ -24,67 +26,52 @@ A world file ends with `OVL_DEF_PARTNER()`, which lists what the partner does in
 
 Some partners also set `testFirstStrike`, `preBattle`, `postBattle`, `onEnterMap`, or `syncPlayerPosition` for what they do around battles and map changes.
 
-Each of these EVT scripts calls [API functions](/papermario-dx/evt-scripts/call-c/) that do the work in C over several frames. For most partners, the field ability is in an API function called `UseAbility`, such as in `world/partner/kooper.c`.
+Most partners implement their field ability in a [C API function](/papermario-dx/evt-scripts/call-c/) called `UseAbility`.
 
-## How a partner's battle moves work
+## How partner battle moves work
 
-A battle file defines the partner like an [actor](/papermario-dx/battles/actors/), with a blueprint, parts, and tables. On the partner's turn, its `EVS_ExecuteAction` gets the move the player chose with `GetMenuSelection`, and runs that move's EVT script:
+The battle menu reads six entries per partner from `registry/moves.yaml`. The first three are versions of the basic attack for normal, Super, and Ultra rank. The fourth is always available. The fifth unlocks at Super rank and the sixth at Ultra rank.
 
-```c
-Switch(LVar2)
-    CaseEq(MOVE_HEADBONK1)
-        ExecWait(EVS_Attack_Headbonk1)
-    CaseEq(MOVE_TATTLE)
-        ExecWait(EVS_Move_Tattle)
-    // ...
-EndSwitch
-```
+The partner's `EVS_ExecuteAction` script calls `GetMenuSelection` and runs the selected move's script.
 
-Each partner has six moves in `registry/moves.yaml`, in this order:
+## Changing partner moves
 
-| Position | Offered | Goombario's |
-| --- | --- | --- |
-| 1 | At normal rank | Headbonk (`Headbonk1`) |
-| 2 | At Super rank | Headbonk (`Headbonk2`) |
-| 3 | At Ultra rank | Headbonk (`Headbonk3`) |
-| 4 | Always | Tattle |
-| 5 | From Super rank | Charge |
-| 6 | From Ultra rank | Multibonk |
-
-The battle menu finds a partner's moves by their position, so you can change a partner's moves but not add more. A move's entry sets its name, FP cost, and targets, and its EVT script deals damage with `PartnerDamageEnemy`. See [Moves](/papermario-dx/battles/moves/) for what the fields and arguments mean.
-
-## Changing a partner's move
-
-This example makes Goombario's normal-rank Headbonk deal 2 damage per hit instead of 1.
-
-{% steps %}
-1. Open `battle/partner/goombario.c`, and find `EVS_Attack_Headbonk1`.
-2. Before each `PartnerDamageEnemy` in it, change `Add(LVar0, 1)` to `Add(LVar0, 2)`. There are three: two for the first hit, and one for the second.
-
-   ```c
-   Call(GetChargeAmount)
-   Add(LVar0, 2)
-   Call(PartnerDamageEnemy, LVar0, DAMAGE_TYPE_JUMP, 0, 0, LVar0, BS_FLAGS1_NICE_HIT | BS_FLAGS1_INCLUDE_POWER_UPS)
-   ```
-
-   `LVar0` starts as the damage that Charge added, and `Add` puts the base damage on top.
-{% /steps %}
-
-To change a move's FP cost, change its `costFP` in `registry/moves.yaml`. For example, to make Power Shell cost 2 FP, set `costFP: 2` in the `PowerShell` entry.
-
-To test a change, open the [debug menu](/papermario-dx/debug/debug-menu/), use **Edit Partners** to add the partner at the rank you changed, then start a battle with **Battle Select**.
+Edit the [move's entry](/papermario-dx/battles/moves/) to change its name, targets, or FP cost (`costFP`). To change damage, check each `PartnerDamageEnemy` call in the move's script. Hits can have separate calculations for successful and missed action commands. Preserve any bonus from `GetChargeAmount` when changing base damage.
 
 ## Giving the player a partner
 
-In a map, `ChangeNpcToPartner` turns one of the map's NPCs into a partner, adds the partner to the party, and makes it the active partner. Include it in the map's file, then call it with the NPC and the partner:
+A recruitment scene switches the active partner, then introduces the new partner with a portrait, music, and a message. `ChangeNpcToPartner` handles the switch. It puts away the previous partner, enables the new one, and moves the original map NPC out of view.
+
+In the [scene](/papermario-dx/world/scenes/) file, include both helpers above the script definitions.
 
 ```c
 #include "world/common/util/ChangeNpcToPartner.inc.c"
-
-EvtScript EVS_KooperJoins = {
-    // ...
-    Call(ChangeNpcToPartner, NPC_Kooper, PARTNER_KOOPER)
-    Return
-    End
-};
+#include "world/common/util/LoadPartyImage.inc.c"
 ```
+
+After the [map NPC](/papermario-dx/world/npcs/) finishes speaking, disable player input and set a [saved flag or story milestone](/papermario-dx/save-data/game-flags/). On later visits, use it to skip both the scene and the original NPC.
+
+1. Pass the NPC ID and partner ID to `ChangeNpcToPartner`.
+2. Call `LoadPartyImage` with the portrait name. It supplies image 0 for the message. Keep the [image tags](/papermario-dx/messages/markup/#images) when editing the ability instructions.
+3. Play `SONG_NEW_PARTNER` with `PushSong` and show the matching message with `ShowMessageAtScreenPos`.
+4. When the player closes the message, fade out the jingle, restore the previous music with `PopSong`, and call `EnablePartnerAI`.
+5. If the scene moved the [camera](/papermario-dx/world/camera/), return it to the player. Restore player input.
+
+For an example of the full sequence, see [Kooper's recruitment scene](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/nok/nok_04/npc.c#L994) and [its music scripts](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/nok/nok_04/music.c#L13).
+
+<!-- TODO: screenshot of Kooper's recruitment message with the party portrait and field ability instructions visible. -->
+
+### Matching portraits and messages
+
+For another partner, change the map NPC, partner ID, image name, and message together. The image name is the filename in `mapfs/party/` without `.png`. The pause menu uses the same portraits. Keep replacements at 150 × 105 pixels in indexed PNG format with up to 256 colors.
+
+| Partner ID | Image | Message |
+| --- | --- | --- |
+| `PARTNER_GOOMBARIO` | `party_kurio` | `MSG_Menus_0189` |
+| `PARTNER_KOOPER` | `party_kameki` | `MSG_Menus_018A` |
+| `PARTNER_BOMBETTE` | `party_pinki` | `MSG_Menus_018B` |
+| `PARTNER_PARAKARRY` | `party_pareta` | `MSG_Menus_018C` |
+| `PARTNER_BOW` | `party_resa` | `MSG_Menus_018D` |
+| `PARTNER_WATT` | `party_akari` | `MSG_Menus_018E` |
+| `PARTNER_SUSHIE` | `party_opuku` | `MSG_Menus_018F` |
+| `PARTNER_LAKILESTER` | `party_pokopi` | `MSG_Menus_0190` |

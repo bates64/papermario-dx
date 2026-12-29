@@ -4,30 +4,16 @@ sidebar:
   order: 2
 ---
 
-To have an NPC say a message to the player, call `SpeakToPlayer` from an EVT script:
+In an [NPC interaction script](/papermario-dx/world/npcs/#dialogue), `NPC_SELF` identifies the NPC that owns the script. `SpeakToPlayer` turns that NPC toward the player and waits for the message to close.
 
-```c
-Call(SpeakToPlayer, NPC_SELF, ANIM_Luigi_Talk, ANIM_Luigi_Idle, 0, MSG_CH0_0103)
-```
+Pass the NPC ID, talking animation, idle animation, flags, and [message ID](/papermario-dx/messages/edit-messages/) to `SpeakToPlayer` in that order. Use `0` for the default flags.
 
-The NPC turns to face the player, and the EVT script waits until the message closes.
+## Other ways to show a message
 
-These calls show messages in other ways:
-
-| Call | What it does |
-| --- | --- |
-| `SpeakToNpc` | Like `SpeakToPlayer`, but to another NPC |
-| `ShowMessageAtScreenPos` | Shows a message that no one speaks, such as a sign, at a point on the screen |
-| `ShowMessageAtWorldPos` | Shows a message that no one speaks at a point in the world |
+For dialogue between NPCs, use `SpeakToNpc`. For a message without a speaker, choose `ShowMessageAtScreenPos` for a fixed screen position or `ShowMessageAtWorldPos` for a point in the world.
 
 ## Keeping the box open
 
-To do something between two messages without closing the box, end the first with `[Yield][End]` instead of `[Wait][End]`. The EVT script carries on while the box stays open. Then show the next message in the same box with `ContinueSpeech`, or close the box with `EndSpeech`:
+End the first message with `[Yield][End]` to return control to the script while the box stays open. The script can then play an animation or [ask the player a question](/papermario-dx/messages/choices/).
 
-```c
-Call(SpeakToPlayer, NPC_SELF, ANIM_Goombaria_Talk, ANIM_Goombaria_Idle, 0, MSG_CH0_0098)
-// ...
-Call(ContinueSpeech, NPC_SELF, ANIM_Goombaria_Talk, ANIM_Goombaria_Idle, 0, MSG_CH0_009A)
-```
-
-A message that continues the box starts with `[Next]`.
+To continue in the same box, call `ContinueSpeech` with a message that starts with `[Next]`. To close the box without another line, call `EndSpeech`.

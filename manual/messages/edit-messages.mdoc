@@ -4,35 +4,26 @@ sidebar:
   order: 1
 ---
 
-Messages are the game's text, such as dialogue, signs, and item descriptions. They're in `.msg` files in `msg/`, such as `msg/0C_Chapter1.msg`:
+Dialogue, signs, and item descriptions live in `.msg` files in `msg/`.
 
-```
-#message:0C:(CH1_0001) {
-	[Style right]
-	[Wave]Oh, no! Stupid Fuzzy![BR]
-	Get back here with my shell![Wait][End]
-}
-```
+## Editing dialogue
 
-Each message starts with `#message:`, its section, and its name in parentheses. Its constant is `MSG_` and its name, such as `MSG_CH1_0001`, which your code shows it with. No two messages can share a name.
+In `msg/`, find the message by name without the `MSG_` prefix. Edit the words between the tags and save the file.
 
-To find the code that shows a message, Ctrl+click its name (Cmd+click on macOS).
+The game doesn't wrap text. Use `[BR]` for line breaks and check that each line fits in the box.
+
+<!-- TODO: screenshot of a message in Diorama64 and its line breaks in the game. -->
+
+**Ctrl**+click a message name (**Cmd**+click on macOS) to open the code that displays it.
 
 ## Adding a message
 
-Add a new message to a `.msg` file, with a name no other message uses. To start a new file, right-click `msg` in the Filesystem and select **New > Message Section**. Diorama64 gives the new file a section number one higher than the highest section any message uses.
+Copy a message in the same file. Keep the section number after `#message:` and give the copy a name unique across all message files. In scripts, prefix the name with `MSG_`.
+
+To start a new file, right-click `msg` in the **Filesystem** and select **New > Message Section**. The new section number is one higher than the highest number in use.
+
+For a conversation with several responses, [let the player choose a reply](/papermario-dx/messages/choices/).
 
 ## Tags
 
-The text in square brackets is tags, which control how the message prints:
-
-| Tag | What it does |
-| --- | --- |
-| `[BR]` | Ends the line. The game doesn't wrap lines, so end each one with `[BR]`. |
-| `[Wait]` | Waits for the player to press A. |
-| `[Next]` | Moves on to a new page of the box. |
-| `[Pause 10]` | Pauses for 10 frames. |
-| `[End]` | Ends the message, and closes the box. |
-| `[Style right]` | Sets the box's style, such as a speech bubble. |
-
-For every tag, see [Message markup](/papermario-dx/messages/markup).
+Use `[Wait][Next]` between pages and `[Wait][End]` at the end so the player can press **A** to advance. See [Message markup](/papermario-dx/messages/markup) for the full list of tags.

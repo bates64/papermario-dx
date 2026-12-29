@@ -1,0 +1,96 @@
+---
+title: Markers
+sidebar:
+  order: 6
+---
+
+A **marker** stores a named point or shape in a map or battle stage. Scripts refer to markers by name. Moving the marker changes the position used by scripts.
+
+## Placing a marker
+
+{% steps %}
+1. In the [map editor](/papermario-dx/maps-and-stages/map-editor/), select **Markers** in the **Outline**.
+2. Right-click the floor at the desired position and select the marker type.
+3. Enter a name and select **Create**.
+{% /steps %}
+
+Drag the move gizmo or enter coordinates in the marker properties. To rename a marker, right-click it in the **Outline** and select **Rename...**.
+
+## Using a marker in code
+
+Save changes to make markers available through the [map header](/papermario-dx/maps-and-stages/maps/#map-files) or [stage header](/papermario-dx/maps-and-stages/battle-stages/#stage-settings).
+
+Prefix the marker name with `$` in data definitions and EVT scripts. For an NPC marker named `Goompa`, `$Goompa.pos` gives its position. See `map.h` for the fields of each marker type.
+
+## Position
+
+A Position marker stores a single point in the `pos` field of a `PositionMarker`.
+
+## Entry
+
+An Entry marker is where the player appears when they enter the map, facing the marker's direction. It's an `EntryMarker`, with `pos`, `yaw`, `index`, and `map`. `index` is the entry's place in the map's list of entries, and `map` is the name of the map.
+
+Drag an entry in the **Outline** to reorder it. Indices start at `0`. References by name keep pointing to the same entry.
+
+[Entries and exits](/papermario-dx/world/entries-and-exits/) covers destination headers and connections between maps.
+
+## NPC
+
+An `NpcMarker` stores the starting position, facing direction, and territory. Set the patrol route or wandering and detection areas in the marker's card. Use its `territory` field directly in [NPC data](/papermario-dx/world/npcs/#npc-data).
+
+## Entity
+
+An `EntityMarker` stores the position, type, and settings used by [entity scripts](/papermario-dx/world/entities/) to create an object. Set block contents and chest flags in the marker properties.
+
+## Path
+
+A `PathMarker` stores a list of `points` and their `count`. Each point can lead to several others, so a path can branch.
+
+### Editing a path
+
+Right-click the floor and select **New Path...**. Enter a name and select **Create**. The path starts with one point at that position.
+
+Select **Paths** in the viewport toolbar to show all paths over the scenery. Arrows indicate direction. During a drag, a nearby point on the same path grows to indicate snapping.
+
+| Action | Control |
+|---|---|
+| Extend a path | Drag from a point to an empty spot. |
+| Connect two points | Drag from the first point to the second. |
+| Disconnect two points | Repeat the drag. The line turns red before release. |
+| Insert a point | Click a line or drag from the line to a new position. |
+| Route a line through an existing point | Drag from the line to the point. |
+| Delete a point | Right-click it or select it and press **Delete**. Each incoming connection continues to every outgoing destination. |
+| Remove a line | Right-click it. |
+| Move a point | Hold **Alt** and drag it. |
+
+For exact coordinates, switch to **Select** mode, select the path in the **Outline**, and select a point. Enter its position in the point properties.
+
+### Use a path in code
+
+Each `PathMarkerPoint` stores a position (`pos`) and the indices of its outgoing points (`next`). Check `nextCount` before reading `next`. A count of zero marks a dead end.
+
+To refer to a point by name, set **Name** in its card. Use `$PathName_PointName` as the index in the `points` array.
+
+## Sphere
+
+A `SphereMarker` defines a center (`pos`) and a `radius`. Double the radius when setting the diameter of a bomb trigger.
+
+## Cylinder
+
+A `CylinderMarker` defines an upright cylinder by its base center (`pos`), `radius`, and `height`.
+
+To test whether a point is inside, compare its horizontal distance from the center with the radius. Also check that its Y coordinate lies between `pos.y` and `pos.y + height`.
+
+## Volume
+
+A `VolumeMarker` defines a box by two opposite corners, `min` and `max`.
+
+## Camera target
+
+A `CamTargetMarker` stores a target position and camera settings. **Use the settings of the zone below** copies the zone settings. **Override boom length** replaces the distance and **Override pitch** replaces the angles.
+
+[Camera Targets](/papermario-dx/world/camera/#using-a-camera-target) control pans in EVT scripts.
+
+## Light
+
+A Light marker places a sprite light in a map or battle stage. [Lighting](/papermario-dx/maps-and-stages/lighting/) covers the map settings, light properties, and battle stage variants.

@@ -1,0 +1,98 @@
+---
+title: Maps
+sidebar:
+  order: 1
+---
+
+A **map** is a playable location. Each map has a folder under `world/area/` with its geometry, collision, camera zones, markers, and scripts.
+
+A new map includes a grass floor, a collider to stand on, and a camera zone. Select the map folder in the **Filesystem** to open the [map editor](/papermario-dx/maps-and-stages/map-editor/).
+
+## Areas
+
+An **area** groups maps that share [area flags](/papermario-dx/save-data/game-flags/). The original game prefixes map names with a three-letter area name. This convention is optional.
+
+<details>
+    <summary>Paper Mario's areas</summary>
+
+| Folder | Japanese | English |
+|------|---------|---------|
+| kmr | クリむら | Goomba Village |
+| mac | まち | Toad Town |
+| tik | まちのちか | Toad Town Tunnels |
+| kgr | くじらのなか | Inside the Whale |
+| kkj | きのこ城 | Princess Peach's Castle |
+| hos | 星ふる丘 | Shooting Star Summit |
+| nok | ノコノコむら | Koopa Village |
+| trd | とりで | Koopa Bros. Fortress |
+| iwa | 岩山 | Mt. Rugged |
+| dro | カラカラタウン | Dry Dry Outpost |
+| sbk | カラカラ砂漠 | Dry Dry Desert |
+| isk | カラカラいせき | Dry Dry Ruins |
+| mim | 迷いの森 | Forever Forest |
+| obk | テレサハウス | Boo's Mansion |
+| arn | あれの | Gusty Gulch |
+| dgb | ドガボンの城 | Tubba Blubba's Castle |
+| omo | ヘイホーのおもちゃばこ | Shy Guy's Toy Box |
+| jan | ジャングル | Jade Jungle |
+| kzn | 火山 | Mt. Lavalava |
+| flo | フラワーランド | Flower Fields |
+| sam | さむいさむい村 | Shiver City |
+| pra | パラレルきゅうでん | Crystal Palace |
+| kpa | クッパ城 | Bowser's Castle |
+| osr | きのこ城そと | Outside Peach's Castle |
+| end | エンディング | Ending |
+| mgm | ミニゲーム | Minigames |
+| gv | ゲームオーバー | Game Over |
+| tst | テストマップ | Test Map |
+
+</details>
+
+## Creating a map
+
+{% steps %}
+1. In the **Filesystem**, right-click an area folder in `world/area` and select **New > Map**. For a new area, right-click `world/area` and select **New > Area**. A new area includes its first map.
+2. Enter a unique map name using letters, numbers, and underscores. The default name combines the area name with the first available number.
+3. Select **OK**.
+{% /steps %}
+
+With the map open in the editor, [**Game > Play**](/papermario-dx/testing/#where-the-game-starts) starts the game on that map.
+
+{% cardgrid %}
+{% linkcard title="Connect two maps" href="/papermario-dx/world/entries-and-exits/" description="Set up entries and exits in both directions." /%}
+{% linkcard title="Place an NPC" href="/papermario-dx/world/npcs/" description="Choose a sprite, define a patrol route, and add dialogue." /%}
+{% /cardgrid %}
+
+## Map files
+
+| File | Purpose |
+| --- | --- |
+| `main.c` | The engine starts `EVS_Main` after loading the map. This [EVT script](/papermario-dx/evt-scripts/) sets up NPCs, [entities](/papermario-dx/world/entities/), and exits. |
+| Map header | The `.h` file with the same name as the map provides constants for [markers](/papermario-dx/maps-and-stages/markers/), models, colliders, and camera zones. |
+| `settings.c` | The optional [`map_init` function](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/tik/tik_24/settings.c#L3) can select geometry with `use_map_geometry` before assets load. |
+
+## Referring to map objects
+
+Map scripts use `MODEL_` constants for [model transforms](/papermario-dx/maps-and-stages/model-transforms/) and [texture panning](/papermario-dx/maps-and-stages/texture-panning/), `COLLIDER_` constants for [colliders and surfaces](/papermario-dx/maps-and-stages/colliders/), and `ZONE_` constants for [camera zones](/papermario-dx/world/camera/#camera-zones).
+
+## Map settings
+
+In **Select** mode, clear the selection to display map properties.
+
+| Setting | What it sets |
+| --- | --- |
+| **Location** | Player location on the pause menu map. **Keep the previous location** retains the location from the previous map. |
+| **Tattle** | [Message](/papermario-dx/messages/edit-messages/) Goombario says about the map. The list includes messages with names starting with `MapTattle`. |
+| **Reverb** | Reflections and echoes on [sound effects](/papermario-dx/audio/sound-effects/) and [ambient sounds](/papermario-dx/audio/ambient-sounds/). **Small room** adds short reflections. Each **Echo** repeats a sound after a delay, fading with each repetition. |
+| **Background** | [Background image or solid color](/papermario-dx/maps-and-stages/backgrounds/) behind the models |
+| [**Camera**](/papermario-dx/world/camera/) | Field of view, near and far drawing distances, and whether the camera looks ahead of the player |
+| **World fog** and **Entity fog** | Fog over models and fog over NPCs and entities, respectively |
+| **Lighting** | [Sprite shading](/papermario-dx/maps-and-stages/lighting/) from Light markers |
+
+**Song variation** appears only on maps that use it. It substitutes alternate versions of six songs, including the special battle theme and the new partner jingle. To select a version in a script, pass it to [`SetMusic`](/papermario-dx/audio/songs/#playing-the-song).
+
+The game sets the location, camera, and fog before `EVS_Main` runs. Scripts can override these settings during a [scene](/papermario-dx/world/scenes/).
+
+### Changing a tattle during the story
+
+To override **Tattle**, define `s32 get_tattle(void)` in the map's code. Check the relevant [saved flag or story milestone](/papermario-dx/save-data/game-flags/) and return the corresponding message ID.

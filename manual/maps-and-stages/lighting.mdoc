@@ -1,0 +1,34 @@
+---
+title: Lighting
+sidebar:
+  order: 8
+---
+
+**Sprite shading** changes the colors of [sprites](/papermario-dx/graphics/sprites/) as characters move past lights. [Model textures](/papermario-dx/maps-and-stages/textures/) and vertex colors are separate.
+
+## Sprite shading
+
+In the [map editor](/papermario-dx/maps-and-stages/map-editor/), clear the selection and enable **Lighting > Sprite shading**. Maps apply the settings before `EVS_Main` runs. [Battle stages](#battle-stages) select a profile in a script.
+
+| Setting | Effect |
+| --- | --- |
+| **Base color** | Color of the unlit side of a sprite |
+| **Edge offset** | Width of the lit edges |
+
+## Light sources
+
+Each [Light marker](/papermario-dx/maps-and-stages/markers/#light) adds a light at its position. Each profile supports up to seven lights.
+
+| Property | Effect |
+| --- | --- |
+| **Color** | Tint of the light |
+| **Radius** | Distance at which the light begins to fade for linear and quadratic falloff |
+| **Falloff** | **Uniform** keeps the same intensity. Beyond the radius, **Linear** fades with distance and **Quadratic** fades with distance squared. |
+
+All Light markers start enabled, even when **Initially on** is unchecked.
+
+<!-- TODO: screenshot of the Light marker properties and a shaded NPC in Diorama64. -->
+
+## Battle stages
+
+[Stage variants](/papermario-dx/maps-and-stages/battle-stages/#variants) can use different lighting. In `EVS_PreBattle`, pass `MAP_SPRITE_SHADING` from the stage header to `SetSpriteShading`. For an example, see [the Dry Dry Ruins stage](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/battle/stage/isk_02/main.c#L6).

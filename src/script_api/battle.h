@@ -1,3 +1,11 @@
+/// [Battle actors](/papermario-dx/battles/actors/) and [moves](/papermario-dx/battles/moves/) use these
+/// functions in EVT scripts.
+///
+/// [Camera](#UseBattleCamPreset) · [Messages](#ShowMessageBox) · [Items](#ItemAfflictEnemy) ·
+/// [Actor positions](#SetActorPos) · [Animations](#SetAnimation) · [Actor variables](#GetActorVar) ·
+/// [Parts](#SetPartFlags) · [Summoning](#SummonEnemy) · [Status effects](#GetStatusFlags) ·
+/// [Turn scripts](#BindTakeTurn) · [Events](#GetLastEvent) · [Damage](#EnemyDamageTarget)
+
 #ifndef _SCRIPT_API_BATTLE_H_
 #define _SCRIPT_API_BATTLE_H_
 
@@ -414,6 +422,7 @@ API_CALLABLE(SetPartPos);
 /// @param offsetY
 API_CALLABLE(SetEnemyTargetOffset);
 
+/// Plays a [sprite animation](/papermario-dx/graphics/sprite-animations/) on one actor part.
 /// @evtapi
 /// @param actorID
 /// @param partIndex
@@ -536,12 +545,15 @@ API_CALLABLE(AddPartDispOffset);
 /// @param freeze
 API_CALLABLE(FreezeBattleState);
 
+/// Reads a slot written by [`SetActorVar`]. Slot indices range from `0` to `15`.
 /// @evtapi
 /// @param actorID
 /// @param varIndex
 /// @param outValue
 API_CALLABLE(GetActorVar);
 
+/// Stores an integer in an [actor variable](/papermario-dx/battles/actors/actor-variables/). The value persists
+/// across scripts and turns until the actor leaves battle.
 /// @evtapi
 /// @param actorID
 /// @param varIndex
@@ -697,6 +709,8 @@ API_CALLABLE(GetActorFlags);
 /// @param flags
 API_CALLABLE(SetPartFlags);
 
+/// Sets the selected [part flags](/papermario-dx/battles/actors/parts/#part-flags) when `mode` is `true` and clears
+/// them when `false`. Other flags stay unchanged.
 /// @evtapi
 /// @param actorID
 /// @param partIndex
@@ -778,6 +792,8 @@ API_CALLABLE(SetActorStatusOffsets);
 /// @param textOffsetY
 API_CALLABLE(SetAbsoluteStatusOffsets);
 
+/// [Summons only the first actor](/papermario-dx/battles/actors/summoning-actors/) in the formation. Pass `true`
+/// for `priority` to put the new actor last in the turn order.
 /// @evtapi
 /// @param formationPtr
 /// @param priority
@@ -908,6 +924,8 @@ API_CALLABLE(ModifyActorDecoration);
 /// @param useIdle
 API_CALLABLE(UseIdleAnimation);
 
+/// Writes the [active status flags](/papermario-dx/battles/status-effects/#active-effects-and-recovery) to
+/// `outFlags`. Test individual bits with [`IfFlag`].
 /// @evtapi
 /// @param actorID
 /// @param outFlags
@@ -1122,6 +1140,7 @@ API_CALLABLE(PlayerUltraJumpToGoal);
 /// @param outQuality
 API_CALLABLE(GetPlayerActionQuality);
 
+/// Registers the [attack script](/papermario-dx/battles/actors/attacks/) that runs when this actor takes a turn.
 /// @evtapi
 /// @param actorID
 /// @param script
@@ -1135,6 +1154,7 @@ API_CALLABLE(PauseTakeTurn);
 /// @param actorID
 API_CALLABLE(ResumeTakeTurn);
 
+/// Registers the script that controls movement between turns. Use [`EnableIdleScript`] to pause or resume it.
 /// @evtapi
 /// @param actorID
 /// @param script
@@ -1145,6 +1165,8 @@ API_CALLABLE(BindIdle);
 /// @param mode
 API_CALLABLE(EnableIdleScript);
 
+/// Registers the [event handler](/papermario-dx/battles/actors/handling-events/) for hits, defeat, and other
+/// reactions. Read the event with [`GetLastEvent`].
 /// @evtapi
 /// @param actorID
 /// @param script
@@ -1254,6 +1276,8 @@ API_CALLABLE(IdleFlyToGoal);
 /// @param easing
 API_CALLABLE(FlyPartTo);
 
+/// Writes the most recent event for this actor to `outEvent`. Use in the script registered with
+/// [`BindHandleEvent`].
 /// @evtapi
 /// @param actorID
 /// @param outEvent
@@ -1287,12 +1311,15 @@ API_CALLABLE(RemoveActor);
 /// @param actorID
 API_CALLABLE(DropStarPoints);
 
+/// Replaces the [elemental defense table](/papermario-dx/battles/elemental-attacks/#defense-tables) for one part.
 /// @evtapi
 /// @param actorID
 /// @param partIndex
 /// @param defenseTablePtr
 API_CALLABLE(SetDefenseTable);
 
+/// Replaces the [status resistance and duration
+/// table](/papermario-dx/battles/status-effects/#resistance-and-duration) for the entire actor.
 /// @evtapi
 /// @param actorID
 /// @param statusTablePtr
@@ -1304,6 +1331,8 @@ API_CALLABLE(SetStatusTable);
 /// @param idleAnimsPtr
 API_CALLABLE(SetIdleAnimations);
 
+/// Applies damage to the target. Pass a [status effect](/papermario-dx/battles/status-effects/#applying-a-status)
+/// or `0` for `debuffType`. Check for a dodge first with [`EnemyTestTarget`].
 /// @evtapi
 /// @param actorID
 /// @param outResult
@@ -1319,6 +1348,8 @@ API_CALLABLE(EnemyDamageTarget);
 /// @param outResult
 API_CALLABLE(EnemyFollowupAfflictTarget);
 
+/// Checks for [misses, dodges, and immunity](/papermario-dx/battles/actors/attacks/#testing-the-target) without
+/// dealing damage. Use [`EnemyDamageTarget`] at impact.
 /// @evtapi
 /// @param actorID
 /// @param outResult

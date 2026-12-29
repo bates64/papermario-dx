@@ -172,17 +172,23 @@ extern struct Evt* EvtCurrentScript;
 #define EVT_MAX_LOOP_DEPTH      8
 #define EVT_MAX_SWITCH_DEPTH    8
 
-/// return type of script API functions
+/// Return value of an [EVT API function](/papermario-dx/evt-scripts/call-c/#waiting-across-frames).
 typedef s32 ApiStatus;
 
-// normal return values for API_CALLABLE functions
-#define ApiStatus_BLOCK  0   /// command is not done; call it again on the next scheduled update
-#define ApiStatus_DONE1  1   /// command completed; yield to the scheduler before executing the next command
-#define ApiStatus_DONE2  2   /// command completed; advance to next command and continue executing immediately
+/// Retry the same call on the next script update.
+#define ApiStatus_BLOCK  0
 
-// descriptive aliases for the legacy DONE1 and DONE2 names
+/// Finish the call and yield until the next script update.
+#define ApiStatus_DONE1  1
+
+/// Finish the call and run the next command immediately.
+#define ApiStatus_DONE2  2
+
+/// Alias for [`ApiStatus_DONE1`].
 #define ApiStatus_YIELD  ApiStatus_DONE1
-#define ApiStatus_NEXT   ApiStatus_DONE2 // or ApiStatus_CONTINUE or stick with ApiStatus_DONE ?
+
+/// Alias for [`ApiStatus_DONE2`].
+#define ApiStatus_NEXT   ApiStatus_DONE2
 
 // internal Evt interpreter control values, generally not for user APIs
 #define VmStatus_REPEAT  253 /// redispatch immediately; used internally when fetching a command

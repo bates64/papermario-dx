@@ -1,0 +1,35 @@
+---
+title: Textures
+sidebar:
+  order: 5
+---
+
+A **texture** maps an image onto a [model](/papermario-dx/maps-and-stages/models/). Maps and battle stages share textures by name. Replacing an image changes every model that uses it.
+
+## Applying a texture
+
+1. In the [map editor](/papermario-dx/maps-and-stages/map-editor/), select **Texture**.
+2. In **Textures**, choose an archive and select a texture.
+3. Select the model in the viewport to apply the texture.
+
+**No texture** removes a texture from the next model selected. **Select models** selects all models in the open map or stage that use the current texture. Selecting the large preview opens the PNG for editing.
+
+<!-- TODO: screenshot of the Textures card with the archive, current texture, and Select models button. -->
+
+## Texture sets
+
+In **Filesystem**, right-click `mapfs/tex` and select **New > Texture Set**. The new set contains a `_tex.json` file and a matching `_tex/` folder with a starter PNG.
+
+Each entry in the JSON array describes one texture. To add an image to an existing set, put the PNG in the matching folder and add an entry with a unique `name` equal to the filename without `.png`.
+
+| Field | Setting |
+| --- | --- |
+| `main.format` | `CI4` for an indexed PNG with up to 16 colors, `CI8` for up to 256, or `RGBA16` for direct color with one bit of alpha. |
+| `main.hwrap`, `main.vwrap` | `Repeat` tiles the image, `Mirror` flips alternating tiles, and `Clamp` extends the edge pixels. |
+| `filter` | `true` smooths the image between texels. |
+| `aux` | Optional second image with the suffix `_AUX.png`. |
+| `combine` | How the renderer combines texture and color inputs. |
+
+## Texture coordinates
+
+UV coordinates place the image on the mesh. U runs horizontally and V vertically. **Generate UVs...** creates coordinates for the selection. [Texture panning](/papermario-dx/maps-and-stages/texture-panning/) scrolls the image during play. The [render mode](/papermario-dx/maps-and-stages/models/#render-mode) controls how the model displays transparency.

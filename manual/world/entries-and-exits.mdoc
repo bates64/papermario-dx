@@ -1,106 +1,64 @@
 ---
 title: Entries and exits
 sidebar:
-  order: 2
+  order: 1
 ---
 
 An **entry** is a place where the player can arrive on a map. An **exit** is a [trigger](/papermario-dx/world/triggers/) that sends the player to an entry on another map. To connect two maps, give each one an entry and an exit that leads to the other's entry.
 
 ## Adding an entry
 
-An entry is an Entry marker. To add one, right-click the floor in the map editor where the player should arrive, select **New Entry...**, and give it a name, such as `Back`. Then turn it to face the way the player should face as they arrive.
+In each map, right-click the floor where the player should arrive and select **New Entry...**. Name the marker and turn it to face into the map. [Entry markers](/papermario-dx/maps-and-stages/markers/#entry) define the arrival position and direction.
 
-The map numbers its entries in the order they appear in the Outline, starting at `0`. In the map's code, this entry is `$Back`, and `$Back.index` is its number. For more, see [Entry markers](/papermario-dx/world/markers/#entry).
+## Including the entry header for the destination map
 
-To send the player to another map's entry, include that map's header, such as `#include "world/area/kmr/kmr_03.h"`, and refer to the entry as a field of the map, such as `$kmr_03.Front`.
+Save the destination map after adding its Entry markers. For the entry header path, replace the trailing slash of the destination folder with `.h`.
+
+For a destination in `world/area/dgb/dgb_00/`, add this line near the top of the **starting map's** `main.c`, after its own header.
+
+```c
+#include "world/area/dgb/dgb_00.h"
+```
+
+Use the destination map's area even when the starting map is in a different area. The file inside the map folder, `dgb_00/dgb_00.h`, is for the destination map's own code.
+
+Refer to a local entry as `$EntryName` and a destination entry as `$mapName.EntryName`. The include above makes the **GustyGulch** entry available as `$dgb_00.GustyGulch`.
+
+## Edge exits
+
+Place a floor collider at each edge and an entry beside it. The player walks out in the direction opposite the local entry arrow and arrives facing along the other map's entry arrow.
+
+Define the exit above `EVS_BindExitTriggers` with `EVT_EXIT_WALK`. Pass the walking distance, the local entry, and the destination entry in that order. In `EVS_BindExitTriggers`, bind the exit to the local floor collider with `TRIGGER_FLOOR_ABOVE` so it works even if the player jumps.
+
+For the return trip, include the other map's entries, swap the local and destination entries, and bind the exit to the collider on that side.
+
+To see both directions of a connection, compare [the exit from Gusty Gulch](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/arn/arn_04/main.c#L3) with [the return exit from Tubba's Manor](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/dgb/dgb_00/main.c#L2).
+
+**Play from here** in the Entry marker properties starts the player at that entry.
 
 ## Choosing how the player arrives
 
-When a map loads, its main EVT script brings the player in at the entry they came through, then binds the map's exits. A new map walks the player in at every entry:
+`EnterWalk` starts the player a short way behind the entry, walks them onto it, then runs the script in `LVar0`. Set `LVar0` to `EVS_BindExitTriggers` before starting `EnterWalk` so the player can't trigger an exit during the walk. For a shorter walk, use `EnterWalkShort`.
 
-```c
-Set(LVar0, EVS_BindExitTriggers)
-Exec(EnterWalk)
-```
-
-`EnterWalk` starts the player a short way behind the entry, walks them onto it, and then starts the EVT script in `LVar0`. Binding exits only after the player arrives stops them from walking straight back out. `EnterWalkShort` is the same with a shorter walk.
-
-If entries need different arrivals, such as one through a door, check the entry with `GetEntryID` in an EVT script that the main EVT script starts:
-
-```c
-EvtScript EVS_EnterMap = {
-    Call(GetEntryID, LVar0)
-    Switch(LVar0)
-        CaseEq($Back.index)
-            Set(LVar2, MODEL_door)
-            Set(LVar3, DOOR_SWING_OUT)
-            ExecWait(EnterSingleDoor)
-            Exec(EVS_BindExitTriggers)
-        CaseDefault
-            Set(LVar0, EVS_BindExitTriggers)
-            Exec(EnterWalk)
-    EndSwitch
-    Return
-    End
-};
-```
-
-In `EVS_Main`, replace the lines that start `EnterWalk` with `Exec(EVS_EnterMap)`.
+If entries use different animations, start `EVS_EnterMap` from `EVS_Main`. In `EVS_EnterMap`, call `GetEntryID` and compare the result with each marker's `.index`. For a door, wait for the [door script](#doors) with `ExecWait` before starting `EVS_BindExitTriggers`.
 
 ### Arriving from a save
 
 When the player saves at a save block, the game saves the map, the entry the player came through, and the player's position. Loading the save loads that map with that entry, and `GetLoadType` gives `LOAD_FROM_FILE_SELECT`.
 
-`EnterWalk` and the door enter EVT scripts check for this: instead of walking the player in, they put the player where they saved. The pipe entries don't, so if a map with a save block has a pipe entry, check first, as `kmr_02` does:
-
-```c
-EvtScript EVS_EnterMap = {
-    Call(GetLoadType, LVar1)
-    IfEq(LVar1, LOAD_FROM_FILE_SELECT)
-        Exec(EnterSavePoint)
-        Exec(EVS_BindExitTriggers)
-        Return
-    EndIf
-    // ...
-};
-```
+`EnterWalk` and the door scripts restore the saved position automatically. Pipe scripts skip this check. If a map has a pipe and a save block, check `GetLoadType` before the entry ID. For `LOAD_FROM_FILE_SELECT`, run `EnterSavePoint`, start `EVS_BindExitTriggers`, and return before the pipe animation.
 
 A save stores the map by its name. If you rename a map, saves made in it start at the new game's entry, `NEW_GAME_ENTRY` in `dx/config.h`.
 
-## Edge exits
-
-The most common exit is walking off the edge of a map. Make the exit EVT script with `EVT_EXIT_WALK`, and bind it to a collider at the edge with `TRIGGER_FLOOR_ABOVE`:
-
-```c
-EvtScript EVS_ExitWalk_kmr_05 = EVT_EXIT_WALK(60, $BehindVillage, $kmr_05.GoombaVillage);
-
-EvtScript EVS_BindExitTriggers = {
-    BindTrigger(EVS_ExitWalk_kmr_05, TRIGGER_FLOOR_ABOVE, COLLIDER_deili1, true, 0)
-    Return
-    End
-};
-```
-
-`EVT_EXIT_WALK` takes how far the player walks, the entry on this map beside the exit, and the entry on the other map to go to. The player walks out the opposite way to that entry's direction, so put an entry at each edge exit, facing into the map. Players arrive at an edge entry with `EnterWalk`.
-
 ## Doors
 
-A door exit opens the door, walks the player through it, and goes to the other map. Bind it to the door's collider with `TRIGGER_WALL_PRESS_A`:
+A door exit opens the door, walks the player through it, and goes to the other map. Bind it to the door's collider with `TRIGGER_WALL_PRESS_A`.
 
-```c
-EvtScript EVS_ExitDoor_arn_12_0 =
-    EVT_EXIT_SINGLE_DOOR($Arn12, $arn_12.Arn10, COLLIDER_tte, MODEL_o37, DOOR_SWING_OUT);
+For a single door, pass the local entry, destination entry, door collider, model, and swing direction to `EVT_EXIT_SINGLE_DOOR`. Point the local entry away from the door into the room. Choose `DOOR_SWING_IN` or `DOOR_SWING_OUT` to match the model.
 
-EvtScript EVS_BindExitTriggers = {
-    BindTrigger(EVS_ExitDoor_arn_12_0, TRIGGER_WALL_PRESS_A, COLLIDER_tte, true, 0)
-    Return
-    End
-};
-```
+For an example of both swing directions and their triggers, see [the doors in `arn_10`](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/arn/arn_10/main.c#L5).
 
-The first argument is the entry in front of the door, facing away from it into the room. The player walks out through the door, the opposite way. The door swings with `DOOR_SWING_IN` or `DOOR_SWING_OUT`. If it swings the wrong way, use the other one.
-
-To bring the player in through a door, set the door's models in local variables and run the matching enter EVT script, as in [Choose how the player arrives](#choosing-how-the-player-arrives):
+To bring the player in through a door, set the door's models in local variables and run the matching enter EVT script, as in [Choose how the player arrives](#choosing-how-the-player-arrives).
 
 | Door | Exit | Enter | Set before entering |
 | --- | --- | --- | --- |
@@ -112,45 +70,21 @@ For other door sounds, such as a creaky door, use `EVT_EXIT_SINGLE_DOOR_SET_SOUN
 
 ## Pipes
 
-The pipe exits and entries are in `world/common/entity/Pipe.inc.c`, which the map's `main.c` includes:
+If the map has a save block, check for [arrivals from a save](#arriving-from-a-save) before starting a pipe entrance.
 
-```c
-#include "world/common/entity/Pipe.inc.c"
-```
+Include `world/common/entity/Pipe.inc.c` in `main.c`. Pass the pipe's local entry, collider, and map change script to the exit macro. The script calls `GotoMap` with the destination entry.
 
-A pipe exit runs an EVT script of yours once the player is inside the pipe. That EVT script goes to the other map with `GotoMap`:
-
-```c
-EvtScript EVS_GotoMap_tik_12_0 = {
-    Call(GotoMap, $tik_12.ScalesRoom)
-    Wait(100)
-    Return
-    End
-};
-
-EvtScript EVS_ExitPipe_tik_12_0 = EVT_EXIT_PIPE_VERTICAL($MetalBlockRoom, COLLIDER_ttd2, EVS_GotoMap_tik_12_0);
-```
+To see how the script connects to a vertical pipe, read [the exit to the scales room](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/tik/tik_04/main.c#L21).
 
 | Pipe | Exit | Bind the exit with | Enter |
 | --- | --- | --- | --- |
 | Vertical, entered by pressing down on the Control Stick | `EVT_EXIT_PIPE_VERTICAL` | `TRIGGER_FLOOR_TOUCH` on the pipe's top | `EVT_ENTER_PIPE_VERTICAL(EVS_BindExitTriggers)` |
 | Horizontal, entered by walking into it | `EVT_EXIT_PIPE_HORIZONTAL` | `TRIGGER_WALL_PUSH` on the pipe's opening | `EVT_ENTER_PIPE_HORIZONTAL(COLLIDER, EVS_BindExitTriggers)` |
 
-The exit's first argument is the pipe's own entry on this map. The player lines up on it before going down the pipe, and arrives at it when they come out of the pipe. Use the enter macros in place of `Exec(EnterWalk)`, such as in a `CaseEq` for the pipe's entry. If the map has a save block, check for [arriving from a save](#arriving-from-a-save) first.
+Use the enter macros in place of `Exec(EnterWalk)`, such as in a `CaseEq` for the pipe's entry.
 
 ## Changing maps from an EVT script
 
-To send the player to another map without an exit, such as at the end of a [scene](/papermario-dx/world/scenes/), call `GotoMap` with the entry:
+To change maps without an exit, pass the destination entry to `GotoMap`. Follow it with `Wait(100)` so the script waits through the fade.
 
-```c
-Call(GotoMap, $kmr_02.Epilogue)
-Wait(100)
-```
-
-The `Wait(100)` keeps the EVT script from carrying on while the screen fades out. For a different screen transition, use `GotoMapSpecial`, which takes a `TRANSITION_` value after the entry, such as `TRANSITION_SLOW_FADE_TO_WHITE`.
-
-## Testing entries and exits
-
-Select **Game > Play** with the map's `main.c` open, and the game starts at the map's first entry, or where you last saved if that was on the map.
-
-To start at another entry, select its Entry marker in the map editor, and select **Play from here** in its properties.
+For a different screen transition, use `GotoMapSpecial`, which takes a `TRANSITION_` value after the entry, such as `TRANSITION_SLOW_FADE_TO_WHITE`.

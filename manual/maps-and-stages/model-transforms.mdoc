@@ -1,0 +1,36 @@
+---
+title: Model transforms
+sidebar:
+  order: 10
+---
+
+[EVT scripts](/papermario-dx/evt-scripts/) can move, rotate, and scale [models](/papermario-dx/maps-and-stages/models/) on maps and battle stages. The first argument to each call is a `MODEL_` constant from the [map header](/papermario-dx/maps-and-stages/maps/#map-files) or [stage header](/papermario-dx/maps-and-stages/battle-stages/#stage-settings).
+
+| Call | Remaining arguments |
+| --- | --- |
+| `TranslateModel` | X, Y, and Z offsets from the original position |
+| `RotateModel` | Angle in degrees, then the X, Y, and Z components of the rotation axis |
+| `ScaleModel` | X, Y, and Z scale factors. A factor of `1` preserves the original size. |
+
+## Combining transforms
+
+The first transform on a model each frame replaces the previous transform. Further calls in the same frame combine in reverse order. Calling `TranslateModel` followed by `RotateModel` rotates the model before moving it.
+
+If no transform runs, the model keeps its last pose. For animation, use a [loop](/papermario-dx/evt-scripts/loops/) to apply the full transform each frame, then use `Wait(1)`. Repeating the same offset each frame keeps the model in place.
+
+For an example, see how [the `nok_02` stage moves flowers during battle](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/battle/stage/nok_02/main.c#L5).
+
+## Moving colliders
+
+A [collider](/papermario-dx/maps-and-stages/colliders/) moves separately from the visible model.
+
+1. During setup, call `ParentColliderToModel` with the collider ID followed by the model ID. This also applies the initial transform.
+2. Each time the model changes, call `UpdateColliderTransform` with the collider ID after the last transform and before `Wait(1)`.
+
+For an example, see [the moving platforms in Toad Town Tunnels](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/tik/tik_03/platforms.c#L25).
+
+## Model groups
+
+Call `MakeTransformGroup` once with the group ID. Then use `TranslateGroup`, `RotateGroup`, or `ScaleGroup` with the same arguments as the model calls.
+
+For an example, see how [the rising sand in Dry Dry Ruins](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/isk/isk_06/sand.c#L182) moves a group and a separate model together.

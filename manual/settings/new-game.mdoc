@@ -4,14 +4,13 @@ sidebar:
   order: 3
 ---
 
-These settings in `dx/config.h` decide where a new game starts:
+A new save starts at the map entry and story point specified in `dx/config.h`.
 
-```c
-#define NEW_GAME_ENTRY $kmr_20.GameStart
-#define NEW_GAME_STORY_PROGRESS STORY_INTRO
-```
+- Set `NEW_GAME_ENTRY` to the map name followed by the [Entry marker](/papermario-dx/maps-and-stages/markers/#entry) name. The default, `$kmr_20.GameStart`, refers to **GameStart** in the **Markers** list of `kmr_20`.
+- Set `NEW_GAME_STORY_PROGRESS` to a `STORY_` constant from `enums.h`. The default is `STORY_INTRO`. This value controls which [story checks](/papermario-dx/save-data/game-flags/#story-progress) pass. Changing it doesn't grant items or partners from earlier chapters.
 
-| Setting | What it sets |
-| --- | --- |
-| `NEW_GAME_ENTRY` | The [entry](/papermario-dx/world/entries-and-exits/) where the player appears, as a map's entry marker, such as `$kmr_20.GameStart` |
-| `NEW_GAME_STORY_PROGRESS` | How far through the story the new game starts |
+## Startup in Diorama64
+
+The [open file can override the configured start](/papermario-dx/testing/#where-the-game-starts).
+
+The [debug menu](/papermario-dx/debug/debug-menu/) shows the current map and entry at the bottom of the screen. **Set Story Byte** shows story progress.

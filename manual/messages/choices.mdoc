@@ -4,36 +4,16 @@ sidebar:
   order: 3
 ---
 
-`ShowChoice` asks the player to pick from a list of options, and puts the number of the one they picked in `LVar0`. Options count from `0`.
+`ShowChoice` displays a list of replies and writes the selected option number to `LVar0`. Options start at `0`. Save any [value in `LVar0`](/papermario-dx/evt-scripts/variables/) that the script needs afterward.
 
-Show the question first, with a message that ends with `[Yield][End]` so its box stays open, then answer with `ContinueSpeech`:
+## Choice messages
 
-```c
-Call(SpeakToPlayer, NPC_SELF, ANIM_Goombaria_Talk, ANIM_Goombaria_Idle, 0, MSG_CH0_0098)
-Call(ShowChoice, MSG_Choice_0011)
-IfEq(LVar0, 0)
-    Call(ContinueSpeech, NPC_SELF, ANIM_Goombaria_Talk, ANIM_Goombaria_Idle, 0, MSG_CH0_009A)
-Else
-    Call(ContinueSpeech, NPC_SELF, ANIM_Goombaria_Talk, ANIM_Goombaria_Idle, 0, MSG_CH0_0099)
-EndIf
-```
+The question and the replies are separate messages. The game's reply lists are in `msg/1E_Choices.msg`. The [choice box style](/papermario-dx/messages/markup/#box-styles) sets the position and size of the list.
 
-The options are a message too. `msg/1E_Choices.msg` has the game's, such as `Choice_0011`, which is Yes or No:
+`[BeginChoice]` numbers replies automatically. Start each reply with `[Option]` and end its line with `[BR]`. In `[EndChoice]`, `cancel` sets the option number that **B** selects. Older messages use [explicit option numbers](/papermario-dx/messages/markup/#choices).
 
-```
-#message:1E:(Choice_0011) {
-	[Style choice pos=120,90 size=75,46]
-	[DelayOff]
-	[Cursor 0][Option 0]Yes[BR]
-	[Cursor 1][Option 1]No[BR]
-	[Option 255][DelayOn]
-	[SetCancel 1][EndChoice 2][End]
-}
-```
+## Responding to a choice
 
-To write your own, copy one with the same number of options and change its text:
+To keep the speech bubble open, end the question with `[Yield][End]`. Pass the reply list to `ShowChoice` and branch on `LVar0` before another call overwrites it. Use `ContinueSpeech` for the response or `EndSpeech` to [close the box](/papermario-dx/messages/speech/#keeping-the-box-open).
 
-- `[Cursor n][Option n]` comes before option `n`.
-- `[SetCancel 1]` picks option `1` when the player presses B.
-- `[EndChoice 2]` is the number of options.
-- `pos` and `size` in `[Style choice]` set where the box is and how big it is.
+For an example of branching on a reply, see [Goombaria's dialogue script](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/kmr/kmr_02/npc.c#L172).

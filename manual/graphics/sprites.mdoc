@@ -4,27 +4,32 @@ sidebar:
   order: 1
 ---
 
-Sprites are the animated characters of the world and of battles, such as Goombas and Toads. Each sprite is a folder in `sprite/npc/`, such as `sprite/npc/Goomba/`. To add one, right-click `sprite/npc` in the Filesystem and select **New > Sprite**.
+In Paper Mario, a **sprite** is the image used to draw an NPC, a battle actor, or the player. A sprite can contain multiple [animations](/papermario-dx/graphics/sprite-animations/). [Sprite shading](/papermario-dx/maps-and-stages/lighting/) can tint the sprite during play.
 
-To edit a sprite, open its `SpriteSheet.xml`. The sprite editor's **Outline** lists the sprite's animations, rasters, and palettes.
+## Changing NPC sprites
+
+[NPC data](/papermario-dx/world/npcs/#choosing-a-sprite) selects the sprite for a character on a map. In battle, the [actor animation table](/papermario-dx/battles/actors/#animations) selects an animation for each status.
+
+## Editing a sprite
+
+Opening `sprite/npc/<name>/SpriteSheet.xml` in Diorama64 shows the sprite editor. Each component of an animation can display an image called a **raster**. A **palette** assigns a color to each pixel index in the raster.
 
 ## Rasters
 
-A raster is one of the sprite's images, such as a frame of its walk. Rasters are PNG files in the sprite's `rasters/` folder, and each one must be an indexed PNG with at most 16 colors.
+Each raster is an indexed PNG with up to 16 colors. Its width and height must both be multiples of 8 pixels.
 
-To add a raster:
-
-1. Add its image to the sprite's `rasters/` folder. Copying one of the sprite's existing rasters and editing the copy keeps its colors in the same order as the sprite's palettes.
-2. In the Outline, right-click and select **New Raster**.
+1. Save the image in the sprite's `rasters/` folder.
+2. In the **Outline**, right-click and select **New Raster**. Choose the image and a palette.
+3. Select the [keyframe](/papermario-dx/graphics/sprite-animations/#editing-an-animation) and set **Raster**.
 
 ## Palettes
 
-A palette is a set of 16 colors that the sprite's rasters are drawn with. Palettes are PNG files in the sprite's `palettes/` folder. Each raster has a palette it's drawn with, and other palettes recolor the same rasters, such as for the Red Goomba and Hyper Goomba.
+Editing a 16-color PNG in `palettes/` recolors every frame that uses it. Keep the palette entries in order. To reload edited images, right-click in the **Outline** and select **Reload Images**.
 
-To add a palette, add its PNG to the sprite's `palettes/` folder, then right-click in the Outline and select **New Palette**.
+For a separate color variation, save a new PNG in `palettes/` and select **New Palette** from the **Outline** context menu.
 
-If you change a raster's or palette's PNG outside the sprite editor, right-click in the Outline and select **Reload Images** to see the change.
+<!-- TODO: screenshot of Diorama64 showing the same Goomba raster with two palettes. Mark the same palette index and corresponding pixels in each preview. -->
 
-## Using a sprite
+## Adding a sprite
 
-Refer to a sprite's animations by the names in its header, such as `ANIM_Goomba_Idle` from `sprite/npc/Goomba.h`. Sprite IDs follow the sprites' names in alphabetical order, so they change when you add or remove a sprite.
+In the **Filesystem**, right-click `sprite/npc` and select **New > Sprite**. Player sprites use separate XML files under `sprite/player/` and share `sprite/player/rasters/`.

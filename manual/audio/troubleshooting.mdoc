@@ -1,5 +1,5 @@
 ---
-title: Troubleshooting
+title: Audio troubleshooting
 description: Find the cause of common audio build errors, grouped by the file you're editing.
 sidebar:
   order: 6
@@ -13,12 +13,12 @@ An audio error is in the form `file: message`, so the file name tells you where 
 | --- | --- |
 | `...: this file must be named presets.xml` | Audio files use snake case names. Rename `Presets.xml` to `presets.xml`. The same message appears for `drums.xml` and `bank/NAME/sound_bank.xml`, each with the new name. |
 | `the file name must start with a lowercase letter and contain only lowercase letters, digits, and underscores` | Sound effects, envelopes, songs, and ambient sounds get their names from their files. Rename the file, such as `Shop-Bell.xml` to `shop_bell.xml` or `Meadow-Theme.bgm` to `meadow_theme.bgm`. |
-| `Instrument 'NAME': this file replaces the game's whole file, so leave the entry out instead of deleting it` | `audio/presets.xml` and `audio/drums.xml` replace the game's files whole, so `delete="true"` has nothing to remove. Leave the entry out of your copy. The message starts with `Drum` for `audio/drums.xml`. |
 
 ## Presets and drums
 
 | Message | Cause and fix |
 | --- | --- |
+| `Instrument 'NAME': this file replaces the game's whole file, so leave the entry out instead of deleting it` | `audio/presets.xml` and `audio/drums.xml` replace the game's files whole, so `delete="true"` has nothing to remove. Leave the entry out of your copy. The message starts with `Drum` for `audio/drums.xml`. |
 | `the name must start with a letter and contain only letters, digits, and underscores` | Rename the entry. A hyphen or space isn't allowed. |
 | `Instrument 'NAME' is listed more than once` | The file has two entries with one name. Keep one. The message starts with `Drum` for `audio/drums.xml`. |
 | `Drum 'NAME': ID 2 is already used by 'OTHER'` | Two entries use the same `id`. Remove the `id` attribute from your entry to give it a free one. |
@@ -29,7 +29,7 @@ An audio error is in the form `file: message`, so the file name tells you where 
 | --- | --- |
 | `OneShot: no always-loaded bank has an instrument named NAME` | The `wav` name doesn't match an instrument in an always-loaded bank. Check the spelling, and check that no song loads the sample's bank. `SetInstrument` in a sequence or in an ambient sequence gives the same message with its own name in front. Samples in a song bank aren't available to sound effects. |
 | `SoundEffect: SoundEffect must have exactly one of OneShot or Tracks, or nothing for a silent sound` | Give the sound either a `OneShot` element or a `Tracks` element. |
-| `SoundEffect: a sequence needs a Routing element` | A sound with `Tracks` needs a `Routing` element. |
+| `SoundEffect: a sequence needs a Routing element` | Insert `Routing` inside `SoundEffect` immediately before `Tracks`. See [Writing a sequence](/papermario-dx/audio/sound-effects/#writing-a-sequence). |
 | `there are no free routed sound slots` | The game has no room for more sounds of this kind. Delete a sound you don't use. |
 
 ## Banks and samples
@@ -44,7 +44,7 @@ An audio error is in the form `file: message`, so the file name tells you where 
 | `a bank has at most 16 instruments, but there are 17` | Move instruments to another bank. |
 | `the sample name NAME is also used by bank OTHER` | Rename one of the WAV files and its `wav` attributes. |
 | `a bank name must be 4 characters or fewer: NAME` | Rename the bank's folder. |
-| `80 banks are always loaded, but the engine loads at most 79; ...` | Delete a bank you don't need, or load it from a song instead. |
+| `80 banks are always loaded, but the engine loads at most 79; ...` | Before moving a bank to a song, search `audio/sfx/` and `audio/mseq/` for each sample's `wav` name. Keep the bank always loaded if sound effects or ambient sounds depend on it. Remove unused banks. |
 | `the layer has both this directory and NAME.bk; use only one` | There's both a `bank/NAME/` folder and a `bank/NAME.bk` file. Delete one. |
 | `Song 'NAME': bank NAME is used as an auxiliary bank, but its header is ...` | A bank that a song loads has too many instruments or envelopes. Split it into two banks. |
 | `the archive is ...` | Your audio is too large for the game to load. Use shorter samples or lower sample rates. |

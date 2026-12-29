@@ -1,3 +1,5 @@
+/// [Action commands](/papermario-dx/battles/action-commands/) check player input during battle moves.
+
 #ifndef _BATTLE_ACTION_CMD_H_
 #define _BATTLE_ACTION_CMD_H_
 
@@ -250,29 +252,135 @@ void draw_mash_meter_blink_with_divisor(s32 posX, s32 posY, s32 fillValue, s32 d
 s32 adjust_action_command_difficulty(s32 arg0);
 s32 check_block_input(s32 buttonMask);
 
+/// Unloads the previous command and loads the overlay registered for the given [`ActionCommand`].
+/// @evtapi
+/// @param commandID
 API_CALLABLE(LoadActionCommand);
+
+/// Initializes the loaded command before [`StartActionCommand`]. The `init` callback determines which arguments to
+/// pass.
+/// @evtapi
+/// @param ...
 API_CALLABLE(InitActionCommand);
+
+/// Starts the initialized command. The `start` callback determines the arguments.
+/// The move script continues while the command checks input. Read the result after the input window closes.
+/// @evtapi
+/// @param ...
 API_CALLABLE(StartActionCommand);
+
+/// Overrides the difficulty table after initialization. Pass a pointer to an `s32` array indexed by
+/// [`ActionCommandDifficulty`].
+/// @evtapi
+/// @param table
 API_CALLABLE(SetActionDifficultyTable);
+
+/// Sets the number of meter intervals and their upper bounds. Pass all five cutoffs, with zeroes for unused
+/// intervals.
+/// @evtapi
+/// @param intervalCount
+/// @param cutoff1
+/// @param cutoff2
+/// @param cutoff3
+/// @param cutoff4
+/// @param cutoff5
 API_CALLABLE(SetupMashMeter);
+
+/// Writes the raw action quality to `outQuality`. Negative values indicate failure, zero means pending, and
+/// positive values indicate success.
+/// @evtapi
+/// @param outQuality
 API_CALLABLE(GetSmashActionQuality);
+
+/// Sets the raw quality read by [`GetSmashActionQuality`] and [`GetMashActionQuality`]. This leaves the
+/// [`ActionResult`] value unchanged.
+/// @evtapi
+/// @param quality
 API_CALLABLE(SetActionSuccess);
+
+/// Sets the battle action command mode. Pass a value from [`ActionCommandModes`].
+/// @evtapi
+/// @param mode
 API_CALLABLE(SetActionCommandMode);
+
+/// Writes the current mode from [`ActionCommandModes`] to `outMode`.
+/// @evtapi
+/// @param outMode
 API_CALLABLE(GetActionCommandMode);
+
+/// Sets the delay in frames before the HUD slides into view for commands that use a preparation timer.
+/// @evtapi
+/// @param frames
 API_CALLABLE(SetActionHudPrepareTime);
+
+/// Writes the automatic success flag to `outEnabled`.
+/// @evtapi
+/// @param outEnabled
 API_CALLABLE(GetCommandAutoSuccess);
+
+/// Pass `true` to enable automatic success for commands that support it, or `false` to restore normal input
+/// checks.
+/// @evtapi
+/// @param enabled
 API_CALLABLE(SetCommandAutoSuccess);
+
+/// Clears [`BS_FLAGS1_4000`] so a pending action tip can appear outside tutorial mode.
+/// @evtapi
 API_CALLABLE(func_802693F0);
+
+/// Stops the command, then stops the charge sound and closes the tip on the next frame.
+/// Has no effect on [`ACTION_COMMAND_WHIRLWIND`] or [`ACTION_COMMAND_STOP_LEECH`].
+/// @evtapi
 API_CALLABLE(InterruptActionCommand);
+
+/// Stops the command even during [`ACTION_COMMAND_WHIRLWIND`] or [`ACTION_COMMAND_STOP_LEECH`]. Closes the tip on
+/// the next frame.
+/// @evtapi
 API_CALLABLE(InterruptLeechActionCommand);
+
+/// Pass `true` to show the action command HUD or `false` to hide it.
+/// @evtapi
+/// @param visible
 API_CALLABLE(ShowActionHud);
+
+/// Writes the same raw quality as [`GetSmashActionQuality`], including negative values on failure.
+/// @evtapi
+/// @param outQuality
 API_CALLABLE(GetMashActionQuality);
+
+/// Writes the [`ActionResult`] value to `outResult`. This distinguishes an early press from a missed input.
+/// @evtapi
+/// @param outResult
 API_CALLABLE(GetJumpActionQuality);
+
+/// Sets the [`ActionResult`] value read by [`GetJumpActionQuality`]. This leaves action quality unchanged.
+/// @evtapi
+/// @param result
 API_CALLABLE(SetActionResult);
+
+/// Writes the [`BlockResult`] value for the defensive input to `outResult`.
+/// @evtapi
+/// @param outResult
 API_CALLABLE(GetBlockResult);
+
+/// Writes the current progress to `outProgress`. The command defines the units and range.
+/// @evtapi
+/// @param outProgress
 API_CALLABLE(GetActionProgress);
+
+/// Sets the progress value read by [`GetActionProgress`]. This does not recalculate the result tier.
+/// @evtapi
+/// @param progress
 API_CALLABLE(SetActionProgress);
+
+/// Writes the reward tier reached at the current meter thresholds to `outTier`.
+/// @evtapi
+/// @param outTier
 API_CALLABLE(GetActionResultTier);
+
+/// Sets the result tier without changing the progress value.
+/// @evtapi
+/// @param tier
 API_CALLABLE(SetActionResultTier);
 
 #ifdef _LANGUAGE_C_PLUS_PLUS

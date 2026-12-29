@@ -1,0 +1,30 @@
+---
+title: Backgrounds
+sidebar:
+  order: 9
+---
+
+A background appears behind the [models](/papermario-dx/maps-and-stages/models/) in a map or battle stage. Background images are in `mapfs/bg/`.
+
+## Maps
+
+In the [map editor](/papermario-dx/maps-and-stages/map-editor/), clear the selection to show **Background** in the map properties.
+
+| Setting | Result |
+| --- | --- |
+| **Use an image** on | **Image** selects the background image. |
+| **Use an image** off | **Color** sets the solid background color. |
+
+## Battle stages
+
+In the [stage definition](/papermario-dx/maps-and-stages/battle-stages/#stage-settings), set `.bg` to the image filename without the `.png` extension. Keep the `_bg` suffix. For an example, see [the background in `nok_03`](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/battle/stage/nok_03/main.c#L22).
+
+## Background images
+
+In **Filesystem**, right-click `mapfs/bg` and select **New > Background**. The new `_bg.png` file is a 296 × 200 indexed image with up to 256 colors.
+
+Replacing a PNG changes every map and stage that uses it.
+
+## Scrolling
+
+The engine scrolls the image horizontally as the [camera](/papermario-dx/world/camera/) moves or rotates. The image wraps at the sides, so the left and right edges must match for a seamless background.

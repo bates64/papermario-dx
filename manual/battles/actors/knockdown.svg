@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 230" width="580" height="230" role="img" aria-labelledby="title">
+  <title id="title">The primary target starts as PRT_FLYING. It switches to PRT_MAIN as the wings detach and stays there after landing.</title>
+  <style>
+    svg { --ink: #4c4f69; --blue: #1e66f5; --peach: #fe640b; --base: #eff1f5; color-scheme: light dark }
+    @media (prefers-color-scheme: dark) { svg { --ink: #cdd6f4; --blue: #89b4fa; --peach: #fab387; --base: #1e1e2e } }
+    text { font: 15px system-ui, sans-serif; fill: var(--ink); text-anchor: middle }
+    path, line, polyline, polygon, rect, ellipse, circle { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-linejoin: round }
+    .flying { color: var(--blue) }
+    .main { color: var(--peach) }
+    #body path { stroke: currentColor; fill: color-mix(in srgb, currentColor 26%, var(--base)); stroke-width: 1.8 }
+    #wing { stroke: var(--blue); fill: var(--blue); fill-opacity: .16 }
+    .leader { stroke: var(--ink); stroke-width: 1 }
+    .target { font: 14px ui-monospace, monospace }
+    .solid { fill: var(--ink); stroke: none }
+    .shadow { fill: var(--ink); fill-opacity: .18; stroke: none }
+    .flow { marker-end: url(#arrow) }
+  </style>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+      <path class="solid" d="M0 0L10 4 0 8Z"/>
+    </marker>
+    <g id="body">
+      <path d="M-5 14C-13 9 -29 17 -28 25C-27 32 -9 30 -3 27L0 22L3 27C9 30 27 32 28 25C29 17 13 9 5 14Z"/>
+      <path d="M-13 2C-20 18 -10 22 0 22S20 18 13 2Z"/>
+      <path d="M0 -30C-11 -30 -15 -24 -21 -15C-25 -9 -34 -3 -32 4C-30 12 -17 10 -10 9Q0 8 10 9C17 10 30 12 32 4C34 -3 25 -9 21 -15C15 -24 11 -30 0 -30Z"/>
+    </g>
+    <path id="wing" d="M0 0C-3 -14 13 -18 24 -34C31 -44 36 -29 29 -19C40 -24 38 -11 28 -7C37 -4 27 5 16 5Q6 5 0 0Z"/>
+    <g id="floor">
+      <path d="M-73 0H73"/>
+      <ellipse class="shadow" rx="32" ry="6"/>
+    </g>
+  </defs>
+  <text x="91" y="23">Flying</text>
+  <text x="290" y="23">Wings detach</text>
+  <text x="489" y="23">Grounded</text>
+  <use href="#floor" x="91" y="175"/>
+  <use href="#floor" x="290" y="175"/>
+  <use href="#floor" x="489" y="175"/>
+  <use href="#wing" transform="translate(64 87) scale(-1 1)"/>
+  <use href="#wing" x="118" y="87"/>
+  <use href="#body" class="flying" x="91" y="88"/>
+  <path class="flow" d="M167 112H207"/>
+  <use href="#wing" transform="translate(246 78) rotate(-22) scale(-1 1)"/>
+  <use href="#wing" transform="translate(334 78) rotate(22)"/>
+  <use href="#body" class="main" x="290" y="112"/>
+  <path class="flow" d="M373 112H413"/>
+  <use href="#body" class="main" x="489" y="145"/>
+  <path class="leader" d="M91 118V198M290 142V198M489 175V198"/>
+  <text class="target" x="91" y="215">PRT_FLYING</text>
+  <text class="target" x="290" y="215">PRT_MAIN</text>
+  <text class="target" x="489" y="215">PRT_MAIN</text>
+</svg>

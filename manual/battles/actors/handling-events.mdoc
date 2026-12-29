@@ -4,75 +4,35 @@ sidebar:
   order: 2
 ---
 
-The `EVS_HandleEvent` EVT script runs whenever something happens to your actor, such as taking a hit, being burned, dying, or recovering from a status effect. It switches on the last event to choose a response.
+When an actor takes a hit, recovers from a status effect, or leaves the battle, the battle system calls its `EVS_HandleEvent` script. `GetLastEvent` identifies the reaction to play.
 
 ## Basic structure
 
-```c
-EvtScript EVS_HandleEvent = {
-    Call(UseIdleAnimation, ACTOR_SELF, false)
-    Call(EnableIdleScript, ACTOR_SELF, IDLE_SCRIPT_DISABLE)
-    Call(GetLastEvent, ACTOR_SELF, LVar0)
-    Switch(LVar0)
-        // handle each event type...
-        CaseDefault
-    EndSwitch
-    Call(EnableIdleScript, ACTOR_SELF, IDLE_SCRIPT_ENABLE)
-    Call(UseIdleAnimation, ACTOR_SELF, true)
-    Return
-    End
-};
-```
+Pause the idle script and animation with `EnableIdleScript` and `UseIdleAnimation`. Switch on the result of `GetLastEvent` and wait for the reaction script with `ExecWait`. If the reaction removes the actor, return immediately. Otherwise, restore the idle animation and resume the idle script.
 
-Every event handler should disable the idle animation at the start and re-enable it at the end. Events that remove the actor from battle (death, blow away, scare away) should `Return` early before the re-enable.
+For an example of when to return early, compare the hit and death cases in [Gloomba's event handler](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/battle/actor/gloomba.c#L171).
 
 ## Common events
 
-| Event | When it fires |
-|-------|--------------|
-| `EVENT_HIT` | Normal hit |
-| `EVENT_HIT_COMBO` | Hit during a multi-hit attack, such as Power Bounce |
-| `EVENT_BURN_HIT` | Hit by fire |
-| `EVENT_BURN_DEATH` | Killed by fire |
-| `EVENT_SHOCK_HIT` | Shocked by touching an electrified target, such as the player with Zap Tap |
-| `EVENT_SHOCK_DEATH` | Killed by shock |
-| `EVENT_SPIN_SMASH_HIT` | Hit by spin smash |
-| `EVENT_SPIN_SMASH_DEATH` | Killed by spin smash |
-| `EVENT_DEATH` | Killed by normal damage |
-| `EVENT_ZERO_DAMAGE` | Hit but took 0 damage |
-| `EVENT_IMMUNE` | Immune to the attack |
-| `EVENT_RECOVER_STATUS` | Recovering from a status effect |
-| `EVENT_SCARE_AWAY` | Scared away by Bow's ability |
-| `EVENT_BLOW_AWAY` | Blown away by a wind attack |
-| `EVENT_SPIKE_TAUNT` | Player attacked and was hurt by spikes |
+Before each `ExecWait`, put the part ID in `LVar0` and the animation in `LVar1`. Some helpers also read a second animation from `LVar2`.
+
+| Event | Helper | `LVar1` | `LVar2` |
+| --- | --- | --- | --- |
+| `EVENT_HIT`, `EVENT_HIT_COMBO` | `EVS_Enemy_Hit` | Hurt | |
+| `EVENT_BURN_HIT` | `EVS_Enemy_BurnHit` | Burn hurt | Burn still |
+| `EVENT_SHOCK_HIT` | `EVS_Enemy_ShockHit` | Electrocution | |
+| `EVENT_SPIN_SMASH_HIT` | `EVS_Enemy_SpinSmashHit` | Hurt | |
+| `EVENT_ZERO_DAMAGE`, `EVENT_IMMUNE` | `EVS_Enemy_NoDamageHit` | Idle | |
+| `EVENT_RECOVER_STATUS` | `EVS_Enemy_Recover` | Idle | |
+| `EVENT_SCARE_AWAY` | `EVS_Enemy_ScareAway` | Run | Hurt |
+| `EVENT_BEGIN_AIR_LIFT` | `EVS_Enemy_AirLift` | Run | |
+| `EVENT_BLOW_AWAY` | `EVS_Enemy_BlowAway` | Hurt | |
+| `EVENT_DEATH` | `EVS_Enemy_Death` | Dead | |
+
+For `EVENT_BURN_DEATH`, `EVENT_SHOCK_DEATH`, and `EVENT_SPIN_SMASH_DEATH`, play the matching hit reaction first. Then run `EVS_Enemy_Death` with the burn-still animation for a burn or the dead animation for the other two. Return after death, scare away, or blow away.
 
 ## Helper EVT scripts
 
-The battle system provides helper EVT scripts for common event responses. You set `LVar0` to the part ID and `LVar1`/`LVar2` to the appropriate animations before calling them:
+`ExecWait` copies the helper's locals back to the caller. Set the part and animation again before chaining another helper. For a shock that throws the attacker backward, Gloomba follows `EVS_Enemy_ShockHit` with `EVS_Enemy_Knockback` using the hurt animation.
 
-```c
-CaseOrEq(EVENT_HIT_COMBO)
-CaseOrEq(EVENT_HIT)
-    SetConst(LVar0, PRT_MAIN)
-    SetConst(LVar1, ANIM_Goomba_Hurt)
-    ExecWait(EVS_Enemy_Hit)
-EndCaseGroup
-```
-
-Available helpers:
-
-| Helper | Purpose |
-|--------|---------|
-| `EVS_Enemy_Hit` | Standard hit reaction |
-| `EVS_Enemy_BurnHit` | Burn hit (needs `LVar2` for burn-still animation) |
-| `EVS_Enemy_ShockHit` | Electrocution reaction |
-| `EVS_Enemy_SpinSmashHit` | Spin smash knockback |
-| `EVS_Enemy_Death` | Death sequence and removal |
-| `EVS_Enemy_NoDamageHit` | Flinch with no damage |
-| `EVS_Enemy_Recover` | Status recovery |
-| `EVS_Enemy_ScareAway` | Scare away (needs `LVar2` for hurt animation) |
-| `EVS_Enemy_AirLift` | Air lift attempt |
-| `EVS_Enemy_BlowAway` | Blown away |
-| `EVS_Enemy_Knockback` | Generic knockback |
-
-For an event handler that covers every event in the table except `EVENT_SPIKE_TAUNT`, see `battle/actor/gloomba.c`.
+For a custom reaction to an attacker taking damage from spikes, see [The spike taunt](/papermario-dx/battles/actors/spiky-actors/#the-spike-taunt).

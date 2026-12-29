@@ -1,0 +1,26 @@
+---
+title: Memory management
+sidebar:
+  order: 5
+---
+
+A **heap** holds memory allocated while the game runs. The [world and battle modes](/papermario-dx/engine-systems/game-modes/) use separate heaps. `heap_malloc(size)` allocates a block in the current context and `heap_free(ptr)` releases it in that same context. Both functions are available through `common.h`.
+
+## Choosing a heap
+
+| Allocation and release | World | Battle |
+| --- | --- | --- |
+| `heap_malloc`, `heap_free` | General heap | Battle heap |
+| `general_heap_malloc`, `general_heap_free` | General heap | General heap |
+
+A request takes a size in bytes. The allocator rounds up to a multiple of 16 and returns `nullptr` if no free block is large enough. Initialize the fields before use.
+
+## Lifetime
+
+Keep the pointer with the object or script that owns the allocation. Free the block after the last use. The engine recreates the general heap when loading a map, so a pointer into it cannot carry data to the next map. Use [saved flags and bytes](/papermario-dx/save-data/game-flags/) for persistent state.
+
+- Stop [workers](/papermario-dx/engine-systems/workers/) before freeing data their callbacks use.
+- Keep [render task data](/papermario-dx/graphics/render-tasks/#queuing-a-render-task) valid until the drawing callback runs.
+- Unloading an [overlay](/papermario-dx/engine-systems/overlays/) invalidates pointers to its code and static data. Heap allocations need separate cleanup.
+
+For an example, see how [the minigame scoreboard allocates state once and releases it after stopping the worker](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/mgm/mgm_00/scoreboard.c#L183).

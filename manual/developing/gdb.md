@@ -1,12 +1,10 @@
 ---
-title: GDB
+title: GDB without Diorama64
 sidebar:
-  order: 2
+  order: 3
 ---
 
-[GDB][gdb] is a debugger that lets you inspect the game while it runs, trace execution, set breakpoints, step through code, and edit memory. Diorama64 has its own debugger, so you only need GDB when you work without it.
-
-To use GDB, you need two things: a GDB server, which the emulator runs, and a GDB client that can debug MIPS code, which connects to it.
+Debugging outside Diorama64 requires a MIPS [GDB][gdb] client connected to the emulator’s GDB server. [C breakpoints in Diorama64](/papermario-dx/debug/breakpoints/) need no separate setup.
 
 ## Getting a GDB client
 
@@ -23,24 +21,33 @@ You can also use `gdb-multiarch`. On Ubuntu and Debian, install it with `sudo ap
 
 [The ares emulator][ares] has had GDB support for N64 since v134.
 
-To turn on the GDB server in ares, go to **Settings > Debug** and check **Enabled**.
-
-The bottom of the ares window then shows `GDB pending ([::1]:9123)`.
+1. [Build the mod](/papermario-dx/developing/without-diorama64/#building).
+2. In ares, open **Settings > Debug** and select **Enabled**.
+3. Load `ver/us/build/papermario.z64`. The bottom of the window should show `GDB pending ([::1]:9123)`.
 
 ![The bottom of the ares window, showing that its GDB server is waiting on port 9123](https://github.com/Dragorn421/z64-romhack-tutorials/raw/master/debugging/gdb/media/ares_gdb_pending.png)
 
 ## Connecting the GDB client
 
-Make sure the GDB server is running. Then:
+Use the `papermario.elf` from the same build as the ROM. The ELF file supplies the function names and source locations.
 
-- **VS Code**: Open a C file and press **F5**. The project's `.vscode/launch.json` runs `gdb-multiarch`. To use another GDB client, change its `miDebuggerPath`. For more help, see [Dragorn421's guide to running GDB in VS Code](https://github.com/Dragorn421/z64-romhack-tutorials/blob/master/debugging/gdb/vscode.md#running).
-- **Terminal**: From the project folder, run the following command, replacing `gdb` with the path to your GDB client:
+### VS Code
 
-  ```sh
-  gdb -ex 'set architecture mips:4300' -ex 'target remote [::1]:9123' ver/us/build/papermario.elf
-  ```
+The project's `.vscode/launch.json` selects `gdb-multiarch`. To use the bundled client, set `miDebuggerPath` to its full path from [Getting a GDB client](#getting-a-gdb-client). Open a C file and press **F5**. If the debugger pauses, inspect **Call Stack** and select **Continue** to resume.
 
-  For more help, see [Dragorn421's guide to connecting to the GDB server from a terminal](https://github.com/Dragorn421/z64-romhack-tutorials/blob/master/debugging/gdb/terminal.md#connect-to-the-gdb-server).
+See [Dragorn421's guide to running GDB in VS Code](https://github.com/Dragorn421/z64-romhack-tutorials/blob/master/debugging/gdb/vscode.md#running).
+
+### Terminal
+
+From the project folder, replace `gdb` with the path to the MIPS client and run this command.
+
+```sh
+gdb -ex 'set architecture mips:4300' -ex 'target remote [::1]:9123' ver/us/build/papermario.elf
+```
+
+GDB reports the remote connection and the stopped instruction. Enter `continue` at the `(gdb)` prompt to resume the game.
+
+See [Dragorn421's guide to connecting from a terminal](https://github.com/Dragorn421/z64-romhack-tutorials/blob/master/debugging/gdb/terminal.md#connect-to-the-gdb-server).
 
 [gdb]: https://sourceware.org/gdb/
 [ares]: https://ares-emu.net/

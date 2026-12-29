@@ -6,43 +6,16 @@ sidebar:
 
 ## Loop
 
-`Loop` repeats the commands up to its `EndLoop`, as many times as you give it. `Loop(0)` repeats forever, so give it a `Wait` or something else that takes time, and a way out with `BreakLoop`. This loop waits until the player is past the point where X is 100:
+`Loop` repeats the commands up to `EndLoop` a fixed number of times. `Loop(0)` repeats indefinitely. If a loop depends on a change in the game, include `Wait(1)` or another blocking command on every path that repeats. Otherwise, the game can't advance to the next frame.
 
-```c
-Loop(0)
-    Call(GetPlayerPos, LVar0, LVar1, LVar2)
-    IfGt(LVar0, 100)
-        BreakLoop
-    EndIf
-    Wait(1)
-EndLoop
-```
-
-| Command | What it does |
-| --- | --- |
-| `Loop(TIMES)` | Repeats the commands up to `EndLoop` a number of times. `Loop(0)` repeats until something leaves the loop. |
-| `EndLoop` | Ends the loop. |
-| `BreakLoop` | Leaves the innermost loop. |
-| `ContinueLoop` | Skips to the next repeat of the innermost loop. |
-| `RetryLoop` | Starts the current repeat of the innermost loop again, without counting it. |
+`BreakLoop` exits the innermost loop. `ContinueLoop` counts the current iteration and moves to the next one. `RetryLoop` starts it over without counting it.
 
 An EVT script can have up to 8 `Loop` and `Lerp` blocks active at once.
 
 ## Lerp
 
-`Lerp` moves a variable from one value to another over a number of frames, running its commands once a frame with the new value. Use it to animate something, such as fading in an NPC:
+`Lerp` updates a variable once per frame and runs the commands up to `EndLerp` after each update. It waits automatically. Both endpoints count, so a duration of 30 frames gives 31 updates.
 
-```c
-Lerp(LVar0, 0, 255, 30, EASING_LINEAR)
-    Call(SetNpcImgFXParams, NPC_SELF, IMGFX_SET_ALPHA, LVar0, 0, 0, 0)
-EndLerp
-```
+The endpoints can be whole or decimal numbers. `EASING_LINEAR` changes the value at a constant rate. `EASING_QUADRATIC_OUT` slows the change toward the end.
 
-`EASING` sets how the value speeds up and slows down, such as `EASING_LINEAR` or `EASING_QUADRATIC_OUT`. `START` and `END` can be whole or decimal numbers.
-
-| Command | What it does |
-| --- | --- |
-| `Lerp(VAR, START, END, FRAMES, EASING)` | Repeats once a frame, setting `VAR` to a value moving from `START` to `END`. |
-| `EndLerp` | Ends a `Lerp`, and waits a frame before the next repeat. |
-
-The commands run for each frame from 0 to `FRAMES`, so you don't need a `Wait`. `BreakLoop` leaves a `Lerp` early, but `ContinueLoop` and `RetryLoop` can't be used inside one, and one `Lerp` can't be inside another.
+`BreakLoop` leaves a `Lerp` early, but `ContinueLoop` and `RetryLoop` can't be used inside one, and one `Lerp` can't be inside another.

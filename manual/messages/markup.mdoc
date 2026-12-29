@@ -4,23 +4,23 @@ sidebar:
   order: 4
 ---
 
-Tag names and their arguments aren't case sensitive. Numbers can be decimal or hexadecimal, such as `10` or `0x0A`. A tag that isn't on this page is an error.
+Tag names and their arguments aren't case sensitive. Numbers can be decimal or hexadecimal, such as `10` or `0x0A`. Numbers in the tables illustrate the argument format. Replace them with the values for the message.
 
 ## Printing
 
 | Tag | What it does |
 | --- | --- |
 | `[BR]` | Ends the line. |
-| `[Wait]` | Waits for the player to press A. |
+| `[Wait]` | Waits for the player to press **A**. |
 | `[Next]` | Moves on to a new page of the box. |
 | `[Scroll 2]` | Scrolls the text up by 2 lines. |
 | `[Pause 10]` | Pauses for 10 frames. |
-| `[End]` | Ends the message, and closes the box. |
+| `[End]` | Ends the message. After `[Yield]` the box stays open. Otherwise it closes. |
 | `[Yield]` | Hands control back to the EVT script that showed the message, and keeps the box open. Comes before `[End]`. |
 | `[Speed delay=2 chars=1]` | Prints 1 character every 2 frames. |
 | `[DelayOff]`, `[DelayOn]` | Prints the text after `[DelayOff]` all at once, until `[DelayOn]`. |
 | `[InputOff]`, `[InputOn]` | Ignores the player's buttons, until `[InputOn]`. |
-| `[EnableCDownNext]` | Lets the player press C-Down to move on to the next page. |
+| `[EnableCDownNext]` | Lets the player press **C-Down** to move on to the next page. |
 | `[RewindOn]`, `[RewindOff]` | No known use. |
 
 ## Box styles
@@ -33,14 +33,14 @@ Tag names and their arguments aren't case sensitive. Numbers can be decimal or h
 | `[Style left]` | A speech bubble, with its tail on the left |
 | `[Style center]` | A speech bubble, with its tail in the middle |
 | `[Style tattle]` | A tattle |
-| `[Style choice pos=120,90 size=75,46]` | A list of options, at a position on the screen, at a size. See [Choices](/papermario-dx/messages/choices). |
+| `[Style choice pos=120,90 size=75,46]` | A list of options. `pos` gives X and Y in pixels from the top left of the screen. `size` gives width and height in pixels. See [Choices](/papermario-dx/messages/choices). |
 | `[Style inspect]` | A gray box, used when the player inspects something |
 | `[Style sign]` | A sign |
 | `[Style lamppost height=72]` | A lamppost sign, with the given height |
 | `[Style postcard index=0]` | A postcard, showing the given image |
-| `[Style popup]` | A small box, such as for getting a partner's shell |
+| `[Style popup]` | A small pop-up box |
 | `[Style popup2]` | Another small box, with no known use |
-| `[Style upgrade pos=40,35 size=240,42]` | A box for an upgrade block, at a position on the screen, at a size |
+| `[Style upgrade pos=40,35 size=240,42]` | An upgrade block box at X = 40, Y = 35, 240 pixels wide and 42 pixels high |
 | `[Style narrate]` | Narration, such as "You got a Mushroom!" |
 | `[Style epilogue]` | The text at the end of a chapter, with no box |
 
@@ -50,18 +50,10 @@ Tag names and their arguments aren't case sensitive. Numbers can be decimal or h
 | --- | --- |
 | `[Cursor 0]` | Puts the cursor for option `0` here. |
 | `[Option 0]` | Starts the text of option `0`. `[Option 255]` comes after the last option. |
-| `[SetCancel 1]` | Picks option `1` when the player presses B. |
+| `[SetCancel 1]` | Picks option `1` when the player presses **B**. |
 | `[EndChoice 2]` | Ends a list of 2 options. |
 
-`[BeginChoice]` numbers the options for you. After it, each `[Option]` with no number puts the cursor and starts the next option, and `[EndChoice cancel=1]` ends the list and picks option `1` when the player presses B:
-
-```
-[Style choice pos=120,90 size=75,46]
-[BeginChoice]
-[Option]Yes[BR]
-[Option]No[BR]
-[EndChoice cancel=1][End]
-```
+For [automatically numbered choices](/papermario-dx/messages/choices/), use `[BeginChoice]`, an unnumbered `[Option]` for each reply, and `[EndChoice cancel=1]` to make **B** select the second reply.
 
 ## Text
 

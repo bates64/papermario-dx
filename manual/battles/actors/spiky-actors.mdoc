@@ -4,108 +4,43 @@ sidebar:
   order: 5
 ---
 
-Spiky actors hurt the player or their partner when they use contact attacks. Event flags on the actor's parts control which attacks the spikes hurt.
+Set `.eventFlags` on the [part](/papermario-dx/battles/actors/parts/) that carries the spikes. The Spike Shield badge protects Mario. The table assumes no badge or attack-specific suppression.
 
-The Spike Shield badge protects the player from top, front, and Spiny spikes.
+| Flag | Mario jumps | Mario hammers | Partner makes contact | Ranged attack with `DAMAGE_TYPE_NO_CONTACT` |
+| --- | --- | --- | --- | --- |
+| `ACTOR_EVENT_FLAG_SPIKY_TOP` | Hurt | Safe | Hurt on contact with an upright target, including Air Lift | Safe |
+| `ACTOR_EVENT_FLAG_SPIKY_FRONT` | Safe | Hurt | Hurt on non-jump contact | Safe |
+| `ACTOR_EVENT_FLAG_ALT_SPIKY` | Hurt | Safe | Hurt unless the target has `ACTOR_FLAG_UPSIDE_DOWN` | Safe |
 
 ## Top spikes
 
-Set `ACTOR_EVENT_FLAG_SPIKY_TOP` on a part's `.eventFlags` to hurt attackers that jump on the actor:
-
-```c
-ActorPartBlueprint ActorParts[] = {
-    {
-        .flags = ACTOR_PART_FLAG_PRIMARY_TARGET,
-        .index = PRT_MAIN,
-        // ...
-        .eventFlags = ACTOR_EVENT_FLAG_SPIKY_TOP,
-    },
-};
-```
-
-Cleft and Spike Top use top spikes.
+Cleft and Spike Top use `ACTOR_EVENT_FLAG_SPIKY_TOP`. For a ceiling enemy, check the [upside-down state](/papermario-dx/battles/actors/flying-actors/#ceiling-and-spiky) when testing partner contact.
 
 ## Front spikes
 
-Set `ACTOR_EVENT_FLAG_SPIKY_FRONT` to hurt attackers that use any contact attack other than a jump, such as a hammer. Attacks with `DAMAGE_TYPE_NO_CONTACT` don't touch front spikes.
-
-```c
-.eventFlags = ACTOR_EVENT_FLAG_SPIKY_FRONT,
-```
-
-Spear Guy uses front spikes for its spear.
-
-You can combine both flags to make an actor spiky from all angles:
-
-```c
-.eventFlags = ACTOR_EVENT_FLAG_SPIKY_TOP | ACTOR_EVENT_FLAG_SPIKY_FRONT,
-```
+Spear Guy uses `ACTOR_EVENT_FLAG_SPIKY_FRONT` for its spear. To protect both the top and front of a part, combine the flags with `ACTOR_EVENT_FLAG_SPIKY_TOP | ACTOR_EVENT_FLAG_SPIKY_FRONT`.
 
 ## Spiny spikes
 
-`ACTOR_EVENT_FLAG_ALT_SPIKY` hurts the player when they jump on the actor, but not when they use the hammer. It hurts a partner that uses any contact attack, unless the actor has `ACTOR_FLAG_UPSIDE_DOWN`. Spiny and Pokey use it.
-
-```c
-.eventFlags = ACTOR_EVENT_FLAG_ALT_SPIKY,
-```
+Spiny and Pokey use `ACTOR_EVENT_FLAG_ALT_SPIKY`. This flag lets Mario use his hammer while keeping the enemy dangerous to partners on the ground.
 
 ## The spike taunt
 
-When the player or their partner gets hurt by attacking a spiky actor, the actor receives `EVENT_SPIKE_TAUNT`. You can handle it in `EVS_HandleEvent` to play a taunt animation:
-
-```c
-CaseEq(EVENT_SPIKE_TAUNT)
-    Call(SetAnimation,
-        ACTOR_SELF, PRT_MAIN, ANIM_Cleft_Laugh)
-    Wait(30)
-```
+When the player or their partner gets hurt by attacking a spiky actor, the actor receives `EVENT_SPIKE_TAUNT`. Handle it in `EVS_HandleEvent` to play a taunt animation.
 
 ## Toggling spikes at runtime
 
-You can turn spikes on and off at runtime with `SetPartEventBits`, such as for an actor that loses its spikes while it's flipped over:
+Pass the part ID and spike flags to `SetPartEventBits` after the actor ID. Pass `false` last to disable the spikes or `true` to restore them.
 
-```c
-// turn off top spikes when the actor is flipped over
-Call(SetPartEventBits,
-    ACTOR_SELF, PRT_MAIN,
-    ACTOR_EVENT_FLAG_SPIKY_TOP, false)
+## Flippable actors
 
-// turn them back on when it gets back up
-Call(SetPartEventBits,
-    ACTOR_SELF, PRT_MAIN,
-    ACTOR_EVENT_FLAG_SPIKY_TOP, true)
-```
+A part with `ACTOR_EVENT_FLAG_FLIPABLE` can flip over after a jump, POW, or quake attack. The actor receives `EVENT_FLIP_TRIGGER` in place of `EVENT_HIT`. To make the actor vulnerable only when flipped, combine this flag with the spike flags.
 
-## Flipable actors
-
-A part with `ACTOR_EVENT_FLAG_FLIPABLE` can be flipped over by jump, POW, and quake attacks. When one of those attacks hits it, the actor receives `EVENT_FLIP_TRIGGER` in place of `EVENT_HIT`. Combine the flag with spiky flags to make an enemy that's only vulnerable when flipped:
-
-```c
-.eventFlags = ACTOR_EVENT_FLAG_ALT_SPIKY | ACTOR_EVENT_FLAG_FLIPABLE,
-```
-
-When you handle `EVENT_FLIP_TRIGGER`, you usually:
+To give a flipped actor a vulnerable underside, handle `EVENT_FLIP_TRIGGER` in `EVS_HandleEvent`.
 
 - Turn off the spiky flags.
 - Swap to a different defense table with lower defense.
 - Change the actor's animations.
 - Set `ACTOR_FLAG_FLIPPED` on the actor.
 
-For a flipable spiky actor that gets back up, see `battle/actor/spiny.c`.
-
-To flip an actor with other attacks, check the attack's element in `EVS_HandleEvent` and flip it yourself. Cleft doesn't have `ACTOR_EVENT_FLAG_FLIPABLE`. It uses `GetLastElement` to flip over when an explosion hits it:
-
-```c
-CaseOrEq(EVENT_HIT_COMBO)
-CaseOrEq(EVENT_HIT)
-    Call(GetLastElement, LVar0)
-    Switch(LVar0)
-        CaseFlag(DAMAGE_TYPE_BLAST)
-            ExecWait(EVS_FlipOver)
-        CaseDefault
-            // play the usual hit reaction
-    EndSwitch
-EndCaseGroup
-```
-
-For the full example, see `battle/actor/cleft.c`.
+To flip an actor in response to a particular element, call `GetLastElement` during `EVENT_HIT` and `EVENT_HIT_COMBO`. Test the relevant damage flag with `CaseFlag` and run the flip script on a match.

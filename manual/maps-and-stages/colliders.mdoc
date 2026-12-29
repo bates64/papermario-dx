@@ -1,0 +1,44 @@
+---
+title: Colliders and surfaces
+sidebar:
+  order: 7
+---
+
+A **collider** is invisible geometry that blocks movement or detects contact. The [map editor](/papermario-dx/maps-and-stages/models/#creating-geometry) can create colliders from model triangles.
+
+Scripts refer to colliders by the `COLLIDER_` constants in the map or stage header. On maps, a [trigger](/papermario-dx/world/triggers/) can run a script when the player touches a collider or interacts with it.
+
+## Collision flags on maps
+
+`Call(ModifyColliderFlags, mode, colliderID, value)` changes the selected collider and all its descendants. Use `MODIFY_COLLIDER_FLAGS_SET_BITS` to add flags and `MODIFY_COLLIDER_FLAGS_CLEAR_BITS` to remove them. Combine flags with `|`.
+
+| Flag | Passes through the collider |
+| --- | --- |
+| `COLLIDER_FLAG_IGNORE_PLAYER` | The player and partner |
+| `COLLIDER_FLAG_IGNORE_NPC` | NPCs and item entities |
+| `COLLIDER_FLAG_IGNORE_SHELL` | Shells |
+
+`MODIFY_COLLIDER_FLAGS_SET_VALUE` replaces all flags, including the surface type and `COLLIDER_FLAG_HAS_MODEL_PARENT` for [moving colliders](/papermario-dx/maps-and-stages/model-transforms/#moving-colliders).
+
+## Surface types
+
+Use `MODIFY_COLLIDER_FLAGS_SET_SURFACE` with one `SURFACE_TYPE_` value to change the surface without disturbing the other flags.
+
+Battle stages can also set surface types. For an example, see [the flower surface in Flower Fields](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/battle/stage/flo_02/main.c#L46).
+
+| Surface | Behavior on maps |
+| --- | --- |
+| `SURFACE_TYPE_DEFAULT` | Ordinary ground |
+| `SURFACE_TYPE_LAVA`, `SURFACE_TYPE_SPIKES` | Hazard on contact |
+| `SURFACE_TYPE_SLIDE` | The player slides on steep slopes. |
+| `SURFACE_TYPE_DOCK_WALL` | Sushie checks for this wall at a dock. |
+| `SURFACE_TYPE_WATER` | Water splashes underfoot |
+| `SURFACE_TYPE_FLOWERS`, `SURFACE_TYPE_CLOUD`, `SURFACE_TYPE_SNOW`, `SURFACE_TYPE_HEDGES` | Footstep effects for the terrain |
+
+## Returning from lava
+
+A `LavaReset` array pairs safe floor colliders (`.colliderID`) with return positions (`.pos`). End the array with `{ .colliderID = NO_COLLIDER }`.
+
+In `EVS_Main`, pass the array to `ResetFromLava` in a [thread](/papermario-dx/evt-scripts/threads/). The call keeps running to track the last safe floor. Until the player reaches one, the fallback is the map entry.
+
+For an example, see [the safe floors and lava colliders in Mt. Lavalava](https://tangled.org/starhaven.dev/papermario-dx/blob/644ff2632434d1c89c52f16ac50367eafd04f04f/src/world/area/kzn/kzn_02/main.c#L77).

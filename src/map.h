@@ -54,17 +54,13 @@ typedef struct MapFog {
     s32 end;
 } MapFog;
 
-/// Define the settings a map overlay exports, in place of the ones the game takes from the map's EVS_Main and
-/// features.json.
-/// @deprecated Delete it, and set its background, tattle, and reverb in the map editor.
+/// @deprecated Remove this declaration and set the background, tattle, and reverb in
+/// [map settings](/papermario-dx/maps-and-stages/maps/#map-settings).
 #define OVL_DEF_MAP() \
     _Pragma("GCC warning \"OVL_DEF_MAP is deprecated: delete it, and set its background, tattle, and reverb in the map editor\"") \
     export MapSettings settings
 
-// The map editor's markers. A map's code gets each of its markers from map.xml.h, as a constant named after it with a
-// `$` in front, such as `$Goompa`.
-
-/// How map.xml.h declares markers, so their fields are constant expressions in C++ as well as in C.
+/// In code, marker names start with `$`. Marker fields are constant expressions in both C and C++.
 #ifdef __cplusplus
 #define MARKER_CONST static constexpr
 #else
