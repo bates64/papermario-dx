@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+**Set Story Byte** on the debug menu is more compact. ([Wrymouth](https://starhaven.dev/wrymouth.starhaven.dev))
+
 ## 2026-12-22.1
 
 Fixed crashes when pausing and unpausing, a softlock at the Lava Piranha, and other memory bugs. ([Alex](https://starhaven.dev/bates64.com))
