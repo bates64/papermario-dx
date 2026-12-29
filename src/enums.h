@@ -3056,39 +3056,44 @@ enum CameraUpdateMode {
 };
 
 enum CameraControlType {
-    // Camera follows the player, using a fixed yaw position.
-    // Uses: A/B as 2D points
-    // Yaw is defined by the line segment AB
-    // flag 0 = free forward movement (follow player)
-    // flag 1 = lock forward movement (must intersect B)
+    /// Camera follows the player, using a fixed yaw position.
+    /// Uses A and B as 2D points. Yaw is defined by the line segment AB.
+    /// - flag 0 = free forward movement (follow player)
+    /// - flag 1 = lock forward movement (must intersect B)
     CAM_CONTROL_FIXED_ORIENTATION   = 0,
 
-    // Camera faces toward or away from a point with the player in the center of the frame.
-    // Use a negative boom length to look away from a point.
-    // flag 1 = Constrain to Fixed Radius
+    /// Camera faces toward or away from point A with the player in the center of the frame.
+    /// Use a negative boom length to look away from A.
+    /// Uses A as a 2D point, and B too with flag 1.
+    /// - flag 1 = constrain to a fixed radius around A, the length of AB
     CAM_CONTROL_LOOK_AT_POINT       = 1,
 
-    // Camera is constrained to a point along the line segment BC.
-    // Use these near exits to stop camera movement.
-    // Uses: A/B/C as 2D points
-    // The target position is found by projecting player position onto BC along a line orthogonal to AB.
-    // If posA == posB, AB is ignored and the projection axis will be along a line orthogonal to BC with
-    // the resulting position being the closest point on BC to the player.
-    // flag 1 = Freeze Camera Position
+    /// Camera is constrained to a point along the line BC.
+    /// Use these near exits to stop camera movement.
+    /// Uses A, B, and C as 2D points.
+    /// The target position is found by projecting player position onto BC along a line orthogonal to AB.
+    /// If posA == posB, AB is ignored and the projection axis will be along a line orthogonal to BC with
+    /// the resulting position being the closest point on BC to the player.
+    /// - flag 1 = freeze camera position
     CAM_CONTROL_CONSTRAIN_TO_LINE   = 2,
 
-    // Follows the player using whatever yaw value the camera initially possessed.
+    /// Follows the player using whatever yaw value the camera initially possessed.
     CAM_CONTROL_FOLLOW_PLAYER       = 3,
 
-    // Both position and yaw are fixed.
+    /// Both position and yaw are fixed.
+    /// Uses A and B as 3D points, ignoring A's Y position.
+    /// The camera targets B, with yaw defined by the line segment AB.
     CAM_CONTROL_FIXED_POS_AND_ORIENTATION       = 4,
 
-    // Look Toward Point, Constrain to Line
-    // flag 1 = Freeze Target at Point
+    /// Camera faces toward or away from point A, with the target position projected onto the line BC.
+    /// Use a negative boom length to look away from A.
+    /// Uses A, B, and C as 2D points.
+    /// - flag 1 = freeze target at B
     CAM_CONTROL_LOOK_AT_POINT_CONSTRAIN_TO_LINE  = 5,
 
-    // Camera position is constrained to a line segment, with yaw perpendicular to the line segment.
-    // flag 1 = Disable Forward Motion
+    /// Camera position is constrained to the line segment AB, with yaw perpendicular to it.
+    /// Uses A and B as 2D points.
+    /// - flag 1 = disable forward motion
     CAM_CONTROL_CONSTRAIN_BETWEEN_POINTS         = 6,
 };
 

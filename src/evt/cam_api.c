@@ -548,11 +548,11 @@ API_CALLABLE(SetCamPosC) {
     Bytecode* args = script->ptrReadPos;
     s32 id = evt_get_variable(script, *args++);
     Camera* camera = &gCameras[id];
-    f32 y1 = evt_get_float_variable(script, *args++);
-    f32 y2 = evt_get_float_variable(script, *args++);
+    f32 x = evt_get_float_variable(script, *args++);
+    f32 z = evt_get_float_variable(script, *args++);
 
-    camera->overrideSettings.points.three.Cx = y1;
-    camera->overrideSettings.points.three.Cz = y2;
+    camera->overrideSettings.points.three.Cx = x;
+    camera->overrideSettings.points.three.Cz = z;
     return ApiStatus_DONE2;
 }
 

@@ -596,22 +596,31 @@ API_CALLABLE(SetCamPitch);
 /// @param boomLength
 API_CALLABLE(SetCamDistance);
 
+/// Sets point A of the camera's override settings. What the point does depends on the camera's type: see
+/// [`CameraControlType`].
 /// @evtapi
 /// @param camID
 /// @param x
-/// @param y
+/// @param z
 API_CALLABLE(SetCamPosA);
 
+/// Sets point B of the camera's override settings. What the point does depends on the camera's type: see
+/// [`CameraControlType`].
 /// @evtapi
 /// @param camID
 /// @param x
-/// @param y
+/// @param z
 API_CALLABLE(SetCamPosB);
 
+/// Sets point C of the camera's override settings, which only [`CAM_CONTROL_CONSTRAIN_TO_LINE`] and
+/// [`CAM_CONTROL_LOOK_AT_POINT_CONSTRAIN_TO_LINE`] use.
+///
+/// With [`CAM_CONTROL_FIXED_POS_AND_ORIENTATION`], this sets the Y positions of points A and B instead: pass A's as
+/// `x` and B's as `z`. The camera targets B, and ignores A's Y position.
 /// @evtapi
 /// @param camID
 /// @param x
-/// @param y
+/// @param z
 API_CALLABLE(SetCamPosC);
 
 /// @evtapi
@@ -655,6 +664,10 @@ API_CALLABLE(GetCamPosA);
 /// @param outZ
 API_CALLABLE(GetCamPosB);
 
+/// Gets point C of the camera's override settings.
+///
+/// With [`CAM_CONTROL_FIXED_POS_AND_ORIENTATION`], this gets the Y positions of points A and B instead: A's as `outX`
+/// and B's as `outZ`.
 /// @evtapi
 /// @param camID
 /// @param outX
