@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2026-11-06.3
+
 Fixed crashes when pausing and unpausing, a softlock at the Lava Piranha, and other memory bugs. ([Alex](https://starhaven.dev/bates64.com))
 
 ## 2026-11-06.2
