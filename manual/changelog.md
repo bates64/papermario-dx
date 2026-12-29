@@ -14,6 +14,10 @@ Fixed the game freezing when some effects were used. These were broken since 202
 
 Fixed issues with downloading the toolchain on Windows. A build no longer fails over and over when another program, such as clangd or Star Rod, is using the old toolchain, and it says when antivirus might be blocking the toolchain instead of asking you to install Rust. ([Alex](https://starhaven.dev/bates64.com))
 
+## 2026-12-16.1
+
+Fixed crashes when pausing and unpausing, a softlock at the Lava Piranha, and other memory bugs. ([Alex](https://starhaven.dev/bates64.com))
+
 ## 2026-12-16
 
 Player sprites are editable with Diorama64. ([Alex](https://starhaven.dev/bates64.com))
