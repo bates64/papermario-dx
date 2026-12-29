@@ -2,8 +2,6 @@
 
 ## Unreleased
 
-Fixed crashes when pausing and unpausing, a softlock at the Lava Piranha, and other memory bugs. ([Alex](https://starhaven.dev/bates64.com))
-
 ## 2026-12-22
 
 **Set Story Byte** on the debug menu shows story progress names. ([Alex](https://starhaven.dev/bates64.com))
@@ -23,6 +21,10 @@ Player sprites are editable with Diorama64. ([Alex](https://starhaven.dev/bates6
 Fixed text on the crash screen running off the edge. Long text wraps onto the next line. ([Alex](https://starhaven.dev/bates64.com))
 
 The build fails with an error, instead of a warning, when C code uses an incompatible pointer type. To fix it, change the type or add a cast. ([Alex](https://starhaven.dev/bates64.com))
+
+## 2026-11-06.3
+
+Fixed crashes when pausing and unpausing, a softlock at the Lava Piranha, and other memory bugs. ([Alex](https://starhaven.dev/bates64.com))
 
 ## 2026-11-06.2
 
