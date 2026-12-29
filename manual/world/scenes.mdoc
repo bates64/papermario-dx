@@ -4,11 +4,11 @@ sidebar:
   order: 9
 ---
 
-A scene is an EVT script that takes control from the player to tell part of the story: NPCs move and talk, and the camera moves to show them. This example plays the first time the player enters a map. An NPC walks up to the player while the camera follows, says a message, and the scene saves a game flag so it never plays again.
-
-The example uses Goompa's sprite and a message from the base game. `NPC_Goompa` is an NPC you add to the map, as [NPCs](/papermario-dx/world/npcs/) describes, and `GF_KMR99_MetGoompa` is a game flag you add, as [Saved flags and bytes](/papermario-dx/save-data/game-flags/) describes.
+A scene is an EVT script that takes control from the player to tell part of the story: NPCs move and talk, and the camera moves to show them.
 
 ## Writing a scene
+
+`EVS_Scene_MeetGoompa` plays the first time the player enters a map. Goompa walks up to the player while the camera pans to where he stops, then he speaks. A game flag records that the scene has played, so it never plays again.
 
 ```c
 EvtScript EVS_Scene_MeetGoompa = {
@@ -16,11 +16,7 @@ EvtScript EVS_Scene_MeetGoompa = {
     Wait(10)
     // the camera moves to where Goompa will stop, while he walks there
     Thread
-        Call(UseSettingsFrom, CAM_DEFAULT, 60, 0, 0)
-        Call(SetPanTarget, CAM_DEFAULT, 60, 0, 0)
-        Call(SetCamDistance, CAM_DEFAULT, 300.0)
-        Call(SetCamSpeed, CAM_DEFAULT, 2.0)
-        Call(PanToTarget, CAM_DEFAULT, 0, true)
+        Call(UseCamTarget, CAM_DEFAULT, $MeetGoompa)
     EndThread
     Call(SetNpcAnimation, NPC_Goompa, ANIM_Goompa_Walk)
     Call(SetNpcSpeed, NPC_Goompa, 2.0)
@@ -39,10 +35,16 @@ EvtScript EVS_Scene_MeetGoompa = {
 };
 ```
 
+The scene uses Goompa's sprite and a message from the base game. It also needs:
+
+- `NPC_Goompa`, an [NPC](/papermario-dx/world/npcs/) in the map
+- `$MeetGoompa`, a [Camera Target](/papermario-dx/world/camera/#using-a-camera-target) where Goompa stops, with **Generate pan motion** selected
+- `GF_KMR99_MetGoompa`, a [game flag](/papermario-dx/save-data/game-flags/)
+
 Step by step, the scene:
 
 1. Stops the player from moving with `DisablePlayerInput`, so they can't walk away or open menus during the scene.
-2. Starts the camera panning in a `Thread`, so it moves while Goompa walks. To do more things at once, see [Threads](/papermario-dx/evt-scripts/threads/).
+2. Pans the camera to the marker in a `Thread`, so it moves while Goompa walks. To do more things at once, see [Threads](/papermario-dx/evt-scripts/threads/).
 3. Walks Goompa to a point with `NpcMoveTo`, which takes an X and Z position, and how many frames the walk takes. With `0` frames, Goompa walks at the speed from `SetNpcSpeed`. Moving an NPC doesn't change its animation, so the scene sets his walking animation before the walk and his idle animation after it.
 4. Waits until the camera arrives with `WaitForCam`.
 5. Turns the player to face Goompa, and has Goompa speak with `SpeakToPlayer`, which waits until the player closes the message. For more ways to show messages, see [Speech](/papermario-dx/messages/speech/).

@@ -4,74 +4,86 @@ sidebar:
   order: 4
 ---
 
-As the player moves around a map, the camera follows them using the settings of the **zone** below them. You set up zones in the map editor, and you can take over the camera from an EVT script, such as to show the player something in a [scene](/papermario-dx/world/scenes/).
+The camera follows the player using the settings of a **camera zone**, which covers part of a map. A **Camera Target** is a place that an EVT script can point the camera at instead. Both are created in the map editor.
 
 ## Camera zones
 
-A new map has one zone, `floor`, under the whole floor, which follows the player from the front. To give part of the map a different camera, add a zone there with its own settings.
+A camera zone is an invisible surface with camera settings. It's a zone with **Controls the camera** selected in its properties.
 
-{% steps %}
-1. In the **Objects** view, select a zone under **Zones**. To add a zone, right-click **Zones** and select **New Primitive...**, or right-click a collider and select **Convert to Zone**.
-2. In the zone's properties, select **Controls the camera**.
-3. Choose a **Type**, which decides how the camera moves:
+The active zone is the first zone directly below the player. A small zone above a larger one controls the camera while the player is over it.
 
-   | Type | What the camera does |
-   | --- | --- |
-   | **0 Fixed Orientation** | Follows the player, always facing the same way. |
-   | **1 Look Toward Point** | Faces toward a point, with the player in the middle of the view. With a negative **Boom length**, it faces away from the point. |
-   | **2 Boundary Camera** | Stops at a line, such as near an exit, so the camera doesn't show past the edge of the map. |
-   | **3 Follow Player** | Follows the player, facing whichever way it already faced. |
-   | **4 Fixed Position and Orientation** | Stays in one place, facing one way. |
-   | **5 Look Toward Point, Constrain to Line** | Faces toward a point, and stays on a line. |
-   | **6 Constrain between Points** | Stays on the line between **Point A** and **Point B**, facing straight across it. |
+![A line straight down from the player meets a small zone before the large zone under it. The small zone is active, and the large zone is inactive.](./camera-zones.svg)
 
-4. Set how far the camera is from the player with **Boom length**, how far above the player it looks down from with **Boom pitch**, and how far its view tilts with **View pitch**. Set the points that the type uses, such as **Point A** and **Point B**. Some types also have a checkbox, such as **Disable Forward Motion**.
-{% /steps %}
+Zones are listed under **Zones** in the **Objects** view. Right-clicking **Zones** and selecting **New Primitive...** creates one, and right-clicking a collider and selecting **Convert to Zone** turns it into one.
 
-To try the camera without starting the game, select **Map > Play in Editor > Simulate**. The player appears at the 3D cursor. Move with W, A, S, and D, and jump with J. The camera switches zones as the player moves, as it does in the game. To see the lines and points of the zone the player is in, select **Map > Play in Editor > Show Current Zone Lines**.
+A zone's **Type** decides how the camera moves:
 
-## Moving the camera from an EVT script
+| Type | What the camera does |
+| --- | --- |
+| **0 Fixed Orientation** | Follows the player, always facing the same way. |
+| **1 Look Toward Point** | Faces toward a point, with the player in the middle of the view. With a negative **Boom length**, it faces away from the point. |
+| **2 Boundary Camera** | Stops at a line, such as near an exit, so the camera doesn't show past the edge of the map. |
+| **3 Follow Player** | Follows the player, facing whichever way it already faced. |
+| **4 Fixed Position and Orientation** | Stays in one place, facing one way. |
+| **5 Look Toward Point, Constrain to Line** | Faces toward a point, and stays on a line. |
+| **6 Constrain between Points** | Stays on the line between **Point A** and **Point B**, facing straight across it. |
 
-An EVT script moves the camera by giving it settings to use in place of the zones', then panning to them. Every camera call takes the camera first. In the world, that's `CAM_DEFAULT`.
+The other settings position the camera:
 
-{% steps %}
-1. Copy the settings of the zone below a point with `UseSettingsFrom`, as a starting point.
-2. Set the point to look at with `SetPanTarget`.
-3. Change any settings you need, such as the distance with `SetCamDistance` or the angles with `SetCamPitch`, which takes the boom pitch and then the view pitch.
-4. Set how fast the camera moves with `SetCamSpeed`. Higher is faster. `1.0` is a slow pan, and the base game uses `90.0` to cut almost at once.
-5. Start the pan with `PanToTarget(CAM_DEFAULT, 0, true)`.
-6. To wait until the camera arrives, call `WaitForCam(CAM_DEFAULT, 1.0)`.
-{% /steps %}
+| Setting | Effect |
+| --- | --- |
+| **Boom length** | How far the camera is from the player. |
+| **Boom pitch** | How far above the player the camera looks down from. |
+| **View pitch** | How far the camera's view tilts. |
+| **Point A**, **Point B**, **Point C** | The points and lines that the type uses. |
 
-The camera stays where you put it until you give control back to the zones with `PanToTarget(CAM_DEFAULT, 0, false)`. If you do that while the camera is away from the player, it pans back to them slowly, at speed `1.0`. To choose the speed, pan to the player first as you would to any point, or call `ResetCam` with a speed, such as `ResetCam(CAM_DEFAULT, 4.0)`, which pans back to the player, waits until it arrives, and gives control back.
+Some types also have a checkbox, which is named after its effect.
 
-## Panning the camera to a door
+**Map > Play in Editor > Simulate** tries out the camera in the map editor, with the player starting at the 3D cursor. W, A, S, and D move the player, and J jumps. **Map > Play in Editor > Show Current Zone Lines** shows the lines and points of the active zone.
 
-This EVT script pans to a door, holds there for a second, and pans back to the player. `MODEL_door` stands for the door's model in your map:
+## Using a Camera Target
+
+A Camera Target is a [marker](/papermario-dx/world/markers/) with a position for the camera to look at and the camera settings to use there. Camera Targets, like other markers, are created in the map editor.
+
+These controls in the marker's card set up the camera:
+
+| Control | Effect |
+| --- | --- |
+| **Use current view** | Copies the distance and pitch of the editor's camera, facing the marker. |
+| **Toggle preview** | Switches the view to the marker's camera, or back. |
+| **Generate pan motion** | Makes the camera pan to the marker instead of only changing its settings. |
+| **Pan speed** | The speed of the pan. `1.0` is slow, and `90.0` is almost instant. |
+
+The other settings are described in [Camera target](/papermario-dx/world/markers/#camera-target).
+
+`UseCamTarget` points the camera at a marker, and `ResetCam` returns it to the player:
 
 ```c
 EvtScript EVS_ShowDoor = {
     Call(DisablePlayerInput, true)
-    // look at the door
-    Call(GetModelCenter, MODEL_door)
-    Call(UseSettingsFrom, CAM_DEFAULT, LVar0, LVar1, LVar2)
-    Call(SetPanTarget, CAM_DEFAULT, LVar0, LVar1, LVar2)
-    Call(SetCamDistance, CAM_DEFAULT, 300.0)
-    Call(SetCamSpeed, CAM_DEFAULT, 2.0)
-    Call(PanToTarget, CAM_DEFAULT, 0, true)
-    Call(WaitForCam, CAM_DEFAULT, 1.0)
+    Call(UseCamTarget, CAM_DEFAULT, $Door)
     Wait(30)
-    // look back at the player
-    Call(GetPlayerPos, LVar0, LVar1, LVar2)
-    Call(UseSettingsFrom, CAM_DEFAULT, LVar0, LVar1, LVar2)
-    Call(SetPanTarget, CAM_DEFAULT, LVar0, LVar1, LVar2)
-    Call(PanToTarget, CAM_DEFAULT, 0, true)
-    Call(WaitForCam, CAM_DEFAULT, 1.0)
-    Call(PanToTarget, CAM_DEFAULT, 0, false)
+    Call(ResetCam, CAM_DEFAULT, 4.0)
     Call(DisablePlayerInput, false)
     Return
     End
 };
 ```
 
-`GetModelCenter` puts the middle of the model in `LVar0`, `LVar1`, and `LVar2`. Calling `UseSettingsFrom` at the player's position on the way back resets the distance, so the camera ends where the player's zone would put it.
+With **Generate pan motion** selected, `UseCamTarget` waits until the camera arrives. `ResetCam` pans to the player at the given speed, waits until the camera arrives, and returns control to the zones. The camera stays at the marker until `ResetCam` is called.
+
+## Moving the camera manually
+
+A script can also set the camera up without a marker, for positions that are only known while the game runs:
+
+```c
+Call(GetNpcPos, NPC_Goompa, LVar0, LVar1, LVar2)
+Call(UseSettingsFrom, CAM_DEFAULT, LVar0, LVar1, LVar2)
+Call(SetPanTarget, CAM_DEFAULT, LVar0, LVar1, LVar2)
+Call(SetCamDistance, CAM_DEFAULT, 300.0)
+Call(SetCamSpeed, CAM_DEFAULT, 4.0)
+Call(PanToTarget, CAM_DEFAULT, 0, true)
+Call(WaitForCam, CAM_DEFAULT, 1.0)
+```
+
+`UseSettingsFrom` copies the settings of the zone below a point, and the calls after it replace individual settings. `ResetCam` returns the camera to the player.

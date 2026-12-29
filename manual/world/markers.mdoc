@@ -188,7 +188,7 @@ DripVolume Drips[] = {
 
 A Camera Target marker is a place for the camera to look at and the camera settings to use there, such as one shot of a scene. It's a `CamTargetMarker`.
 
-In its card, give the marker camera settings, which work like a [camera zone's](/papermario-dx/world/camera/#camera-zones), or select **Camera Settings From Zone** to use the settings of the zone below it. With zone settings, **Override Boom Length** replaces the zone's distance and **Override Boom Angles** replaces its angles. Select **Use Current View** to set the marker up from the editor's camera, and **Toggle Preview** to see the shot.
+In its card, give the marker camera settings, which work like a [camera zone's](/papermario-dx/world/camera/#camera-zones), or select **Use the settings of the zone below** to copy that zone's settings. With zone settings, **Override boom length** replaces the zone's distance and **Override pitch** replaces its angles. Select **Use current view** to set the marker up from the editor's camera, and **Toggle preview** to see the shot.
 
 Point the camera at the marker with `UseCamTarget`:
 
@@ -202,7 +202,7 @@ EvtScript EVS_ShowShore = {
 };
 ```
 
-If the marker has **Generate Camera Pan** selected, `UseCamTarget` pans the camera there at its **Move Speed** and waits until it arrives. Otherwise, it only changes the camera's settings and target, and you start the pan with `PanToTarget`, as in [Moving the camera from an EVT script](/papermario-dx/world/camera/#moving-the-camera-from-an-evt-script).
+If the marker has **Generate pan motion** selected, `UseCamTarget` pans the camera there at its **Pan speed** and waits until it arrives. Otherwise, it only changes the camera's settings and target, and `PanToTarget` starts the pan. [Using a Camera Target](/papermario-dx/world/camera/#using-a-camera-target) describes how to return the camera to the player.
 
 ## Light
 
