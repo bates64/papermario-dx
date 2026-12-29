@@ -71,7 +71,7 @@ done
 
 records=$(mktemp -d)
 aws s3 cp --quiet --recursive "$BUCKET/commits/" "$records"
-used=$(for commit in $keep; do [ -d "$records/$commit" ] && cat "$records/$commit"/*; done | sort -u)
+used=$(for commit in $keep; do if [ -d "$records/$commit" ]; then cat "$records/$commit"/*; fi; done | sort -u)
 if [ -z "$used" ]; then
   echo "Found no toolchains in use, so deleting none." >&2
   exit 1
