@@ -259,6 +259,20 @@ let
     cmd /k echo papermario-dx development shell. Run 'python tools/build/configure.py' then 'ninja' to build.
     SHELL_EOF
 
+    # Files from the Nix store are read-only, which stops some unzip programs
+    # from overwriting them.
+    chmod -R u+w $dir
+
+    # Kernel headers for netfilter include pairs such as xt_tcpmss.h and
+    # xt_TCPMSS.h, which are the same file on Windows. Nothing uses them.
+    rm -r $dir/mips-linux-gnu/sys-include/linux/netfilter{,_ipv4,_ipv6}
+    collisions=$(find $dir | sort -f | uniq -Di)
+    if [ -n "$collisions" ]; then
+      echo "These paths are the same file on Windows:" >&2
+      echo "$collisions" >&2
+      exit 1
+    fi
+
     mkdir -p $out
     cd $dir/..
     zip -r $out/papermario-dx-windows.zip $dir

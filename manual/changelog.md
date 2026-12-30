@@ -6,6 +6,8 @@
 
 EVT API declarations moved from `script_api/common.h` and `script_api/battle.h` into topic headers under `script_api/common/` and `script_api/battle/`. Existing `#include` lines still work. ([Alex](https://starhaven.dev/bates64.com))
 
+Fixed the toolchain not installing on some Windows computers. ([Alex](https://starhaven.dev/bates64.com))
+
 ## 2026-12-22.1
 
 Fixed crashes when pausing and unpausing, a softlock at the Lava Piranha, and other memory bugs. ([Alex](https://starhaven.dev/bates64.com))
