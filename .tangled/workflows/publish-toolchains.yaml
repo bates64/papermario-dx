@@ -28,6 +28,10 @@ dependencies:
     - coreutils
     - gawk
     - gnugrep
+    - findutils
+    - osslsigncode
+    - unzip
+    - zip
 
 steps:
   - name: "Configure Nix"
@@ -79,6 +83,8 @@ steps:
       nix build .#unix-toolchain --out-link result-linux-aarch64
       tools/publish_toolchain.sh result-linux-aarch64/papermario-dx-linux-aarch64.tar.xz linux-aarch64.tar.xz tar.xz
 
+      nix build git+https://tangled.org/starhaven.dev/diorama64#ssign --out-link result-ssign
+      export PATH="$PWD/result-ssign/bin:$PATH"
       nix build .#windows-toolchain --out-link result-windows
       tools/publish_toolchain.sh result-windows/papermario-dx-windows.zip windows zip
 

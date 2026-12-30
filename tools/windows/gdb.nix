@@ -70,11 +70,15 @@ stdenv.mkDerivation {
 
   enableParallelBuilding = true;
 
-  # Python finds its standard library next to the DLL it loads from, so gdb
-  # gets its own copy of both, and of the C runtime the DLL needs.
   postInstall = ''
     rm -rf $out/share/info $out/share/man $out/include $out/lib
-    cp ${python-windows}/python313.dll ${python-windows}/python313.zip ${python-windows}/vcruntime140*.dll $out/bin/
     find $out/bin -name 'mips-linux-gnu-*.exe' -exec x86_64-w64-mingw32-strip {} +
+  '';
+
+  # Python finds its standard library next to the DLL it loads from, so gdb
+  # gets its own copy of both, and of the C runtime the DLL needs. Stripping
+  # them would break their signatures.
+  postFixup = ''
+    cp ${python-windows}/python313.dll ${python-windows}/python313.zip ${python-windows}/vcruntime140*.dll $out/bin/
   '';
 }
