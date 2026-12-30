@@ -8,8 +8,6 @@ EVT API declarations moved from `script_api/common.h` and `script_api/battle.h` 
 
 Fixed the toolchain not installing on some Windows computers. ([Alex](https://starhaven.dev/bates64.com))
 
-The Windows toolchain is signed. ([Alex](https://starhaven.dev/bates64.com))
-
 ## 2026-12-22.1
 
 Fixed crashes when pausing and unpausing, a softlock at the Lava Piranha, and other memory bugs. ([Alex](https://starhaven.dev/bates64.com))
