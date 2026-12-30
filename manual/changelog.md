@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2026-12-30
+
 **Set Story Byte** on the debug menu is more compact. ([Wrymouth](https://starhaven.dev/wrymouth.starhaven.dev))
 
 EVT API declarations moved from `script_api/common.h` and `script_api/battle.h` into topic headers under `script_api/common/` and `script_api/battle/`. Existing `#include` lines still work. ([Alex](https://starhaven.dev/bates64.com))
