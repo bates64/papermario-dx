@@ -19,8 +19,16 @@ typedef struct BattleMenuInterface {
 
 extern const BattleMenuInterface gBattleMenu;
 
+#ifdef _LANGUAGE_C_PLUS_PLUS
+extern "C" {
+#endif
+
 void reset_battle_menu_overlay(void);
 void load_battle_menu(void);
 void unload_battle_menu(void);
 void update_battle_menu(s32 state);
 void draw_battle_menu(s32 state);
+
+#ifdef _LANGUAGE_C_PLUS_PLUS
+} // extern "C"
+#endif

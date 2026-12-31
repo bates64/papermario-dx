@@ -4,8 +4,6 @@
 #include "qsort.h"
 #include "dx/utils.h"
 
-extern const s32 DefaultColor;
-
 #define DEBUG_CONSOLE_DEFAULT_TIMELEFT 120
 #define DEBUG_CONSOLE_MSG_BUF_SIZE 128
 
@@ -74,7 +72,7 @@ static s32 dx_debug_get_escape_color(char code) {
         case 'g':
             return MSG_PAL_GREEN;
         case 'd':
-            return DefaultColor;
+            return MSG_PAL_WHITE;
         default:
             return -1;
     }
@@ -337,7 +335,7 @@ void dx_debug_console_main() {
                 alpha = round(254 * (timeLeft / 20.0f));
             }
 
-            draw_msg((s32) DebugConsole[idx]->buf, 32, 200 - 15 * idx, alpha, DefaultColor, 0);
+            draw_msg((s32) DebugConsole[idx]->buf, 32, 200 - 15 * idx, alpha, MSG_PAL_WHITE, 0);
             DebugConsole[idx]->timeLeft--;
         }
     }

@@ -156,7 +156,7 @@ typedef struct AreaConfig {
     char* id; ///< "area_xxx"
 } AreaConfig;
 
-MapSettings* get_current_map_settings(void);
+EXTERN_C MapSettings* get_current_map_settings(void);
 
 /// The size of a name in the map filesystem, with its terminator, such as w_kmr_02_shape. tools/build/mapfs/combine.py
 /// writes names this size.

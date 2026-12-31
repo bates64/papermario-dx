@@ -88,7 +88,7 @@ typedef struct ActorBlueprint {
 #define ACTOR_KEY_MAX 64
 
 /// Split overlay[:variant], returning the variant (empty for the default) or nullptr if malformed.
-const char* split_actor_ref(const char* ref, char overlay[ACTOR_KEY_MAX]);
+EXTERN_C const char* split_actor_ref(const char* ref, char overlay[ACTOR_KEY_MAX]);
 
 typedef struct FormationRow {
     /* 0x00 */ ActorBlueprint* actor; ///< Direct blueprint when `overlay` is nullptr.
@@ -166,9 +166,9 @@ typedef struct BattleArea {
 #define BATTLE_KEY_MAX 64
 
 // Returns the area/key split, or nullptr for a malformed reference.
-const char* split_battle_ref(const char* ref, char area[BATTLE_KEY_MAX]);
+EXTERN_C const char* split_battle_ref(const char* ref, char area[BATTLE_KEY_MAX]);
 
-const BattleArea* get_loaded_battle_area(void);
+EXTERN_C const BattleArea* get_loaded_battle_area(void);
 
 // Like the stage, the area must outlive all battle scripts, actors, and rendering.
 void unload_battle_area(void);

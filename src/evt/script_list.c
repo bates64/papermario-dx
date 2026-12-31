@@ -221,10 +221,6 @@ void clear_script_list(void) {
         gMapFlags[i] = 0;
     }
 
-#if DX_DEBUG_MENU
-    dx_debug_evt_reset();
-#endif
-
     clear_virtual_entity_list();
     reset_model_animators();
 }
@@ -592,10 +588,6 @@ Evt* replace_script(Evt* script, Bytecode* source, s32 flags) {
     script->stateFlags |= flags;
     script->timeScale = 1.0f;
 
-#if DX_DEBUG_MENU
-    dx_debug_evt_force_detach(script);
-#endif
-
     if (script->userData != nullptr) {
         heap_free(script->userData);
         script->userData = nullptr;
@@ -899,10 +891,6 @@ void evt_destroy_script(Evt* script) {
             blockingParent->varFlags[i] = script->varFlags[i];
         }
     }
-
-#if DX_DEBUG_MENU
-    dx_debug_evt_force_detach(script);
-#endif
 
     // free resources owned directly by the script
     if (script->userData != nullptr) {

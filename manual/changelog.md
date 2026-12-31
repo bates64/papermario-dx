@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### New debug menu ([Alex](https://starhaven.dev/bates64.com))
+
+The [debug menu](https://docs.starhaven.dev/papermario-dx/debug/debug-menu/) works like a normal menu: move with the control stick, select with **A**, and go back with **B**. The game doesn't receive controller input while the menu is open. **D-Pad Left** hides the menu, and reopens it at the same place. The [EVT script debugger](https://docs.starhaven.dev/papermario-dx/debug/evt-script-debugger/) uses the same controls, but still opens with **D-Pad Right**.
+
 ## 2026-12-30
 
 **Set Story Byte** on the debug menu is more compact. ([Wrymouth](https://starhaven.dev/wrymouth.starhaven.dev))

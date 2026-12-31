@@ -16,7 +16,15 @@ typedef struct BattlePartner {
         .blueprint = &blueprint, \
     }
 
+#ifdef _LANGUAGE_C_PLUS_PLUS
+extern "C" {
+#endif
+
 const BattlePartner* load_battle_partner(s32 partnerID);
 struct Overlay* get_battle_partner_overlay(void);
 void unload_battle_partner(void);
 void reset_battle_partner_overlay(void);
+
+#ifdef _LANGUAGE_C_PLUS_PLUS
+} // extern "C"
+#endif

@@ -21,13 +21,17 @@ typedef enum DebugCheat {
     DEBUG_CHEAT_HIGH_JUMP,
 } DebugCheat;
 
+/// Makes the menu available for the frame being drawn. Game modes that don't call this don't have the debug menu.
+void dx_debug_menu_show(void);
+/// Updates and draws the menu if it is available. Call this after everything else is drawn, so that nothing covers it.
 void dx_debug_menu_main();
+/// Records the controller for the debug menu, and removes from `pad` the input the game shouldn't see.
+void dx_debug_filter_input(OSContPad* pad);
 void dx_debug_console_main();
 // A debug transition may free data referenced by the frame being constructed.
 b32 dx_debug_consume_discard_frame(void);
 void dx_debug_draw_collision();
 
-b32 dx_debug_menu_is_open();
 b32 dx_debug_should_hide_models();
 b32 dx_debug_is_cheat_enabled(DebugCheat cheat);
 
@@ -35,9 +39,6 @@ void dx_debug_set_map_info(const char* mapName, s32 entryID);
 void dx_debug_set_battle_info(const char* battle, const char* stageName);
 
 void dx_debug_begin_battle_with_ref(const char* battle, const char* stage);
-
-void dx_debug_evt_force_detach(Evt* evt);
-void dx_debug_evt_reset();
 
 enum DebugEvtStep {
     DEBUG_EVT_STEP_NONE,

@@ -4,117 +4,15 @@ sidebar:
   order: 1
 ---
 
-Press **D-Pad Left** while the game runs to open the debug menu. In Diorama64, the default keyboard shortcut is **A**. For the [EVT script debugger](/papermario-dx/debug/evt-script-debugger/), press **D-Pad Right** with the menu closed.
+Press **D-Pad Left** to show or hide the debug menu, or **D-Pad Right** for the [EVT script debugger](/papermario-dx/debug/evt-script-debugger/).
 
-When debugging is enabled, the bottom of the screen shows the current map, entry, and player position. In battle it shows the battle and stage.
+## Map names
 
-## Controls
+**Map Select** reads the names of areas and maps from the `@brief` comment at the top of each map header, such as `kmr_02.h`:
 
-| Button | Action |
-| --- | --- |
-| **D-Pad Up** and **D-Pad Down** | Move between options |
-| **D-Pad Left** and **D-Pad Right** | Change the selected value, or move between digits of a number |
-| **R** | Select an option, or apply changes |
-| **L** | Go back to the previous menu |
-| **D-Pad Right** | In the main menu, select an option |
-| **D-Pad Left** or **L** | In the main menu, close the debug menu |
-
-When editing a number, **D-Pad Up** raises the selected digit and **D-Pad Down** lowers it.
-
-On the keyboard, **W**, **A**, **S**, and **D** are the D-Pad, **Q** is **L**, **E** is **R**, and **C** is **Z**. See [controller input](/papermario-dx/engine-systems/input/) for remapping and button masks.
-
-## Main menu
-
-| Option | What it does |
-| --- | --- |
-| **Full Restore** | Refills the player's HP, FP, and star power. |
-| **Save/Load** | **Quick Save** saves the game to the current save slot, and **Quick Load** loads it. |
-| **Map Select** | Warps to a map. Choose an area, then a map, then an entry number, and press **R**. |
-| **Battle Select** | Starts a battle. See [Battle Select](#battle-select). |
-| **Set Story Byte** | Edit the two hexadecimal digits. Check the story progress name below them and press **R** to apply the change. |
-| **Sound Player** | Plays sound effects and music. See [Sound Player](#sound-player). |
-| **Edit Partners** | Adds and removes partners and sets their levels. See [Edit Partners](#edit-partners). |
-| **Edit Inventory** | Edits the player's items, equipment, and stats. See [Edit Inventory](#edit-inventory). |
-| **View Collision** | Draws the map's collision. See [View Collision](#view-collision). |
-| **Cheats** | Turns cheats on and off. See [Cheats](#cheats). |
-
-If `DX_DEBUG_EVT_TESTS` is `1` in `dx/config.h`, the main menu also has **EVT Tests**, which runs DX's own tests of the EVT script interpreter.
-
-## Battle Select
-
-**Battle Select** has three rows. Press **D-Pad Up** or **D-Pad Down** to choose a row, and **D-Pad Left** or **D-Pad Right** to change it:
-
-- The first row is the battle area.
-- The second row is the [formation](/papermario-dx/battles/formations/) in that area. The box below lists the formation's actors.
-- The third row is the stage. **(auto)** uses the formation's own stage.
-
-A red row means no valid option is available. Once all rows have valid selections, press **R** to start the battle.
-
-## Sound Player
-
-Select **Sound** to play [sound effects](/papermario-dx/audio/sound-effects/) by ID. Find the `SOUND_` constant in `ver/us/build/include/audio/sound_ids.h` after building. Choose **Play Sound** or **Stop Sound**, enter the last four hexadecimal digits of its ID, then press **R** to play or stop that sound.
-
-Select **Music** to browse [songs](/papermario-dx/audio/songs/) by name. **D-Pad Up** and **D-Pad Down** move one song at a time, and wrap around at the ends of the list. **D-Pad Left** and **D-Pad Right** move nine songs at a time, and stop at the ends. Press **R** to play or restart the selected song, **Z** to stop the music, and **L** to go back.
-
-## Edit Partners
-
-The number before each [partner](/papermario-dx/partners/) indicates party membership and rank.
-
-| Number | Meaning |
-| --- | --- |
-| `-1` | Not in the party |
-| `0` | In the party, at its normal rank |
-| `1` | Super rank |
-| `2` | Ultra rank |
-
-Press **D-Pad Left** or **D-Pad Right** to change the selected partner's number. Press **R** to apply every partner's change. If the selected partner is in the party, it becomes the active partner.
-
-## Edit Inventory
-
-### Adding an item or badge
-
-{% steps %}
-1. After building, find the item's `ITEM_` constant in `ver/us/build/include/item_enum.h` on disk. Its ID is the three hexadecimal digits after `0x`.
-2. Open **Items**, **Badges**, or **Key Items**. Select an empty slot and press **R**.
-3. Press **D-Pad Left** or **D-Pad Right** to move between digits. Press **D-Pad Up** or **D-Pad Down** to change the selected digit.
-4. Check the name beside the ID. Press **R** to save the list or **L** to stop editing.
-{% /steps %}
-
-<!-- TODO: screenshot of Edit Inventory in Diorama64 with the slot, three-digit ID, and item name labeled. -->
-
-### Equipment and stats
-
-- **Equipment** changes the player's **Boots**, **Hammer**, **Lucky Star**, and **Star Beam**. Enable **Lucky Star** to test action commands.
-- **Stats** changes **Max HP**, **Max FP**, **Max BP**, **Level**, and **Spirits** (the number of star power bars). Applying changes also refills HP, FP, and star power.
-
-Press **R** to apply equipment or stat changes. **Coins**, **Star Points**, and **Star Pieces** have separate entries in **Edit Inventory**.
-
-## View Collision
-
-Press **D-Pad Left** or **D-Pad Right** to turn an option on or off.
-
-| Option | What it does |
-| --- | --- |
-| **Show Collision** | Draws the map's collision, colored by the direction each triangle faces. |
-| **Cull Back** | Hides the back of one-sided collision triangles. |
-| **Show Disabled** | Also draws collision that doesn't block the player. |
-| **Hide Models** | Hides [models](/papermario-dx/maps-and-stages/models/) to show [colliders](/papermario-dx/maps-and-stages/colliders/). |
-| **Extrude Faces** | Draws each triangle pushed out slightly along the direction it faces. |
-| **Highlight Floor** | Highlights the floor the player stands on. |
-| **Highlight Wall** | Highlights the wall the player is touching. |
-| **Near Fade Dist** | Fades out collision near the camera. `0` turns fading off, and higher numbers fade more of it. |
-
-## Cheats
-
-Press **D-Pad Left** or **D-Pad Right** to turn a cheat on or off.
-
-| Cheat | What it does |
-| --- | --- |
-| **God Mode** | In battle, the player's and partner's attacks deal 99 damage, and enemies' attacks deal none. |
-| **Speed Mode** | The player walks and runs three times as fast, and enemies in the world can't touch the player. |
-| **Fly With L** | Hold **L** to rise into the air. |
-| **High Jump** | The player jumps higher. |
-| **Ignore Walls** | The player walks through walls. |
+```c
+/// @brief Goomba Region - Goomba Village
+```
 
 ## Performance profiler
 

@@ -30,6 +30,14 @@ typedef struct BattleScriptRef {
         .entryScripts = BattleScriptEntries, \
     }
 
+#ifdef _LANGUAGE_C_PLUS_PLUS
+extern "C" {
+#endif
+
 EvtScript* load_battle_script(const BattleScriptRef* ref);
 void unload_battle_script(void);
 void reset_battle_script_overlay(void);
+
+#ifdef _LANGUAGE_C_PLUS_PLUS
+} // extern "C"
+#endif

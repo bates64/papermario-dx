@@ -101,12 +101,6 @@ void set_npc_imgfx_all(s32 arg0, ImgFXType arg1, s32 arg2, s32 arg3, s32 arg4, s
 void remove_all_status_icons(s32 hudElementDataIndex) {
 }
 
-void dx_debug_evt_force_detach(Evt* evt) {
-}
-
-void dx_debug_evt_reset(void) {
-}
-
 void clear_virtual_entity_list(void) {
 }
 

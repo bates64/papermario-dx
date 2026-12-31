@@ -61,6 +61,9 @@ void update_input(void) {
     if (gGameStatusPtr->contBitPattern & 1) {
         hasInput = true;
         nuContDataGet(contData, 0);
+#if DX_DEBUG_MENU
+        dx_debug_filter_input(contData);
+#endif
     }
 
     if (gGameStatusPtr->demoState != DEMO_STATE_NONE) {
