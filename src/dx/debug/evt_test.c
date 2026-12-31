@@ -1,5 +1,7 @@
-#pragma once
 #include "common.h"
+#include "dx/debug/evt_test.h"
+
+#if DX_DEBUG_MENU && DX_DEBUG_EVT_TESTS
 
 #define EVT_TEST_TRACE_CAPACITY 32
 
@@ -547,3 +549,17 @@ EvtScript EVS_EvtPlusInstrumentation = {
     DebugPrint("[EVT TEST] ALL VM TESTS PASS")
     End
 };
+
+void dx_debug_launch_evt_tests(void) {
+    Evt* script;
+
+    if (EvtTestRunnerID != 0 && does_script_exist(EvtTestRunnerID)) {
+        debug_print("[EVT TEST] already running");
+    } else {
+        script = start_script(&EVS_EvtPlusInstrumentation, EVT_PRIORITY_A, 0);
+        EvtTestRunnerID = script->id;
+        debug_print("[EVT TEST] launched");
+    }
+}
+
+#endif

@@ -108,6 +108,8 @@ segments:
     - [auto, c, dx/utils]
     - [auto, c, dx/backtrace]
     - [auto, c, dx/debug_menu]
+    - [auto, c, dx/debug/console]
+    - [auto, c, dx/debug/evt_test]
     - [auto, c, dx/profiling]
     - [auto, c, dx/overlay]
     - [auto, cpp, dx/heap]
