@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common.h"
+#include "dx/debug/save.h"
 
 #include <span>
 
@@ -34,6 +35,12 @@ public:
 
     /// Runs one frame, showing the menu if it's hidden. Returns false when it hides.
     bool update(const char* title, u32 buttons, void (*contents)(Ui& ui));
+
+    /// Which menu is open, for restore().
+    DebugMenuPlace place() const;
+
+    /// Reopens the menus at `place`, as far as they still exist, on the next update.
+    void restore(const DebugMenuPlace& place);
 
     /// if (auto menu = ui.menu("Stats")) { ... }
     [[gnu::format(printf, 2, 3)]] MenuScope menu(const char* fmt, ...);
@@ -100,12 +107,13 @@ public:
     void hide();
 
 private:
-    static constexpr s32 MAX_DEPTH = 6;
+    static constexpr s32 MAX_DEPTH = DEBUG_MENU_MAX_DEPTH;
     static constexpr s32 MAX_WIDGETS = 512;
     static constexpr s32 MAX_REMEMBERED = 32;
 
     struct Menu {
         u32 key;
+        u32 title;
         s32 cursor;
         s32 scroll;
         s32 widgetCount;
@@ -123,7 +131,8 @@ private:
     void leave_menu();
     bool number_s32(const char* label, s32& value, s32 min, s32 max, s32 step);
 
-    void init_menu(s32 index, u32 key);
+    void init_menu(s32 index, u32 key, u32 title);
+    void open_menu(u32 title);
     void remember_menu(const Menu& menu);
     void close_menus(s32 newDepth);
     void move_cursor(Menu& menu);
@@ -143,6 +152,7 @@ private:
     s32 nextDepth = -1;
     // Closed menus, most recent first.
     RememberedMenu remembered[MAX_REMEMBERED] = {};
+    DebugMenuPlace restoredPlace = {};
 
     u32 heldButtons = 0;
     u32 newButtons = 0;
@@ -155,6 +165,7 @@ private:
     s32 widgetCounts[MAX_DEPTH] = {};
 
     bool isVisible = false;
+    bool isRestoring = false;
     // Which widgets in the open menu are text.
     bool isText[MAX_WIDGETS] = {};
 

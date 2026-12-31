@@ -6,6 +6,7 @@
 #include "dx/config.h"
 #include "dx/versioning.h"
 #include "dx/boot.h"
+#include "dx/debug/save.h"
 
 /// What to boot into when SaveGlobals::bootTo leaves it to dx/config.h.
 s32 startup_default_boot_to(void) {
@@ -128,6 +129,9 @@ void state_step_startup(void) {
     }
 
     fio_load_globals();
+#if DX_DEBUG_MENU
+    dx_debug_load();
+#endif
 
     if (gSaveGlobals.useMonoSound == 0) {
         gGameStatus.soundOutputMode = SOUND_OUT_STEREO;

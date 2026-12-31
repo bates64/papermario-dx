@@ -3,6 +3,7 @@
 #include <string.h>
 #include "dx/versioning.h"
 #include "dx/config.h"
+#include "dx/debug/save.h"
 
 typedef struct SaveInfo {
     /* 0x00 */ s32 slot;
@@ -21,6 +22,11 @@ SaveGlobals gSaveGlobals ALIGNED8;
 // kept in the globals' sectors, on the flash pages after the globals
 SaveBootRecord gSaveBootRecord ALIGNED8;
 #define BOOT_RECORD_FIRST_PAGE 1
+#if DX_DEBUG_MENU
+// after the boot record, where tools/save_file.py leaves it alone
+DebugSave gDebugSave;
+#define DEBUG_SAVE_FIRST_PAGE 3
+#endif
 SaveData gCurrentSaveFile ALIGNED8;
 
 _Static_assert(
@@ -122,6 +128,18 @@ void fio_load_boot_record(void) {
     bzero(&gSaveBootRecord, sizeof(gSaveBootRecord));
 }
 
+#if DX_DEBUG_MENU
+b32 fio_load_debug_save(void) {
+    fio_read_flash_at(GLOBALS_PAGE_1, DEBUG_SAVE_FIRST_PAGE, &gDebugSave, sizeof(gDebugSave));
+    if (gDebugSave.version == DEBUG_SAVE_VERSION) {
+        return true;
+    }
+    bzero(&gDebugSave, sizeof(gDebugSave));
+    gDebugSave.version = DEBUG_SAVE_VERSION;
+    return false;
+}
+#endif
+
 b32 fio_load_globals(void) {
     fio_load_boot_record();
 
@@ -155,10 +173,13 @@ b32 fio_save_globals(void) {
     gSaveBootRecord.crc1 = checksum;
     gSaveBootRecord.crc2 = ~checksum;
 
-    // erasing a sector erases the boot record beside the globals, so both are written back
+    // erasing a sector erases everything beside the globals, so it's all written back
     fio_erase_flash(GLOBALS_PAGE_1);
     fio_write_flash(GLOBALS_PAGE_1, (s8*) &gSaveGlobals, sizeof(gSaveGlobals));
     fio_write_flash_at(GLOBALS_PAGE_1, BOOT_RECORD_FIRST_PAGE, (s8*) &gSaveBootRecord, sizeof(gSaveBootRecord));
+#if DX_DEBUG_MENU
+    fio_write_flash_at(GLOBALS_PAGE_1, DEBUG_SAVE_FIRST_PAGE, (s8*) &gDebugSave, sizeof(gDebugSave));
+#endif
     fio_erase_flash(GLOBALS_PAGE_2);
     fio_write_flash(GLOBALS_PAGE_2, (s8*) &gSaveGlobals, sizeof(gSaveGlobals));
     fio_write_flash_at(GLOBALS_PAGE_2, BOOT_RECORD_FIRST_PAGE, (s8*) &gSaveBootRecord, sizeof(gSaveBootRecord));

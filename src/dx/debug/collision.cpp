@@ -1,35 +1,29 @@
 #include "common.h"
 #if DX_DEBUG_MENU
 #include "dx/debug/menu.hpp"
+#include "dx/debug/save.h"
 #include "dx/debug/ui.hpp"
 #include "qsort.h"
 
-static bool ShowCollision;
-static bool CullBack = true;
-static bool ShowDisabled = true;
-static bool HideModels;
-static bool ExtrudeFaces;
-static bool HighlightFloor;
-static bool HighlightWall;
-static s32 NearFadeDist = 1;
+static constexpr DebugCollisionOptions& Options = gDebugSave.collision;
 
 void collision_menu(Ui& ui) {
     auto menu = ui.menu("View Collision");
     if (!menu) {
         return;
     }
-    ui.toggle("Show Collision", ShowCollision);
-    ui.toggle("Cull Back", CullBack);
-    ui.toggle("Show Disabled", ShowDisabled);
-    ui.toggle("Hide Models", HideModels);
-    ui.toggle("Extrude Faces", ExtrudeFaces);
-    ui.toggle("Highlight Floor", HighlightFloor);
-    ui.toggle("Highlight Wall", HighlightWall);
-    ui.number("Near Fade Dist", NearFadeDist, 0, 9);
+    ui.toggle("Show Collision", Options.isShown);
+    ui.toggle("Cull Back", Options.cullBack);
+    ui.toggle("Show Disabled", Options.showDisabled);
+    ui.toggle("Hide Models", Options.hideModels);
+    ui.toggle("Extrude Faces", Options.extrudeFaces);
+    ui.toggle("Highlight Floor", Options.highlightFloor);
+    ui.toggle("Highlight Wall", Options.highlightWall);
+    ui.number("Near Fade Dist", Options.nearFadeDist, 0, 9);
 }
 
 static void add_vtx(Vtx_t* vtxBuffer, Vec3f* vert, Vec3f* normal, s32 r, s32 g, s32 b, s32 a) {
-    if (ExtrudeFaces) {
+    if (Options.extrudeFaces) {
         vtxBuffer->ob[0] = vert->x + normal->x;
         vtxBuffer->ob[1] = vert->y + normal->y;
         vtxBuffer->ob[2] = vert->z + normal->z;
@@ -70,7 +64,7 @@ void dx_debug_draw_collision() {
 
     Camera* camera = &gCameras[gCurrentCameraID];
 
-    if (!ShowCollision) {
+    if (!Options.isShown) {
         return;
     }
 
@@ -79,7 +73,7 @@ void dx_debug_draw_collision() {
     for (i = 0; i < gCollisionData.numColliders; i++) {
         Collider* collider = &gCollisionData.colliderList[i];
 
-        if ((collider->flags & COLLIDER_FLAG_IGNORE_PLAYER) && !ShowDisabled) {
+        if ((collider->flags & COLLIDER_FLAG_IGNORE_PLAYER) && !Options.showDisabled) {
             continue;
         }
 
@@ -122,7 +116,7 @@ void dx_debug_draw_collision() {
     gSPTexture(gMainGfxPos++, 0x0080, 0x0080, 0, G_TX_RENDERTILE, G_OFF);
     gSPClearGeometryMode(gMainGfxPos++, G_LIGHTING | G_CULL_BACK);
 
-    if (CullBack) {
+    if (Options.cullBack) {
         gSPSetGeometryMode(gMainGfxPos++, G_CULL_BACK | G_SHADING_SMOOTH);
         culling = true;
     } else {
@@ -140,10 +134,10 @@ void dx_debug_draw_collision() {
         s32 r, g, b, a;
 
         b32 highlight = false;
-        if (HighlightFloor && debugTri->colliderID == gCollisionStatus.curFloor) {
+        if (Options.highlightFloor && debugTri->colliderID == gCollisionStatus.curFloor) {
             highlight = true;
         }
-        if (HighlightWall && debugTri->colliderID == gCollisionStatus.curWall) {
+        if (Options.highlightWall && debugTri->colliderID == gCollisionStatus.curWall) {
             highlight = true;
         }
 
@@ -153,7 +147,7 @@ void dx_debug_draw_collision() {
         }
 
         // manage culling state for two-sided triangles
-        if (CullBack) {
+        if (Options.cullBack) {
             if (!tri->oneSided && culling) {
                 gDPPipeSync(gMainGfxPos++);
                 gSPClearGeometryMode(gMainGfxPos++, G_CULL_BACK);
@@ -185,7 +179,7 @@ void dx_debug_draw_collision() {
         a = 180;
 
         // fade triangles too close to the camera
-        fadeDist = NearFadeDist;
+        fadeDist = Options.nearFadeDist;
         if (fadeDist > 0) {
             dist = debugTri->depth - (fadeDist - 1) * 25;
             if (dist < 20) {
@@ -207,7 +201,7 @@ void dx_debug_draw_collision() {
 }
 
 b32 dx_debug_should_hide_models() {
-    return HideModels;
+    return Options.hideModels;
 }
 
 #endif

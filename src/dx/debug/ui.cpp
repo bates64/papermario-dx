@@ -99,16 +99,51 @@ void Ui::read_buttons(u32 buttons) {
     }
 }
 
-void Ui::init_menu(s32 index, u32 key) {
+void Ui::init_menu(s32 index, u32 key, u32 title) {
     Menu& menu = menus[index];
 
-    menu = { .key = key, .justOpened = true };
+    menu = { .key = key, .title = title, .justOpened = true };
     for (const RememberedMenu& entry : remembered) {
         if (entry.key == key) {
             menu.cursor = entry.cursor;
             menu.scroll = entry.scroll;
             break;
         }
+    }
+}
+
+/// Opens the submenu at the cursor.
+void Ui::open_menu(u32 title) {
+    const Menu& menu = menus[depth];
+
+    ASSERT(depth + 1 < MAX_DEPTH);
+    nextDepth = depth + 1;
+    init_menu(nextDepth, menu.key * KEY_MULTIPLIER + menu.cursor + 1, title);
+}
+
+DebugMenuPlace Ui::place() const {
+    DebugMenuPlace place = {};
+
+    if (isRestoring) {
+        place = restoredPlace;
+    } else if (openDepth >= 0) {
+        place.depth = openDepth;
+        place.cursor = menus[openDepth].cursor;
+        for (s32 i = 0; i < openDepth; i++) {
+            place.titles[i] = menus[i + 1].title;
+        }
+    }
+    place.isOpen = isVisible;
+    return place;
+}
+
+void Ui::restore(const DebugMenuPlace& place) {
+    isRestoring = true;
+    restoredPlace = place;
+    openDepth = 0;
+    init_menu(0, ROOT_KEY, 0);
+    if (place.depth == 0) {
+        menus[0].cursor = place.cursor;
     }
 }
 
@@ -178,6 +213,10 @@ bool Ui::is_next_drawn() const {
     if (depth < openDepth) {
         return index == menu.cursor;
     }
+    if (isRestoring) {
+        // Menus are found by title.
+        return true;
+    }
     return !menu.justOpened && row_y(index - menu.scroll) >= 0;
 }
 
@@ -236,6 +275,7 @@ Ui::MenuScope Ui::menu_with_id(const char* id, const char* name) {
 /// `id` can be empty.
 Ui::MenuScope Ui::add_menu(const DebugText& id, DebugText label) {
     bool isEntered = depth < openDepth && widgetCounts[depth] == menus[depth].cursor;
+    u32 title = id.hash() * 31 + label.hash();
     s32 y = add_widget();
 
     if (isEntered) {
@@ -252,9 +292,15 @@ Ui::MenuScope Ui::add_menu(const DebugText& id, DebugText label) {
         DebugText::format(">").draw(RIGHT_X - ARROW_WIDTH, y);
     }
     if (update_button()) {
-        ASSERT(depth + 1 < MAX_DEPTH);
-        nextDepth = depth + 1;
-        init_menu(nextDepth, menus[depth].key * KEY_MULTIPLIER + menus[depth].cursor + 1);
+        open_menu(title);
+    } else if (isRestoring && depth == openDepth && nextDepth == openDepth && openDepth < restoredPlace.depth
+               && title == restoredPlace.titles[openDepth])
+    {
+        menus[depth].cursor = widgetCounts[depth] - 1;
+        open_menu(title);
+        if (nextDepth == restoredPlace.depth) {
+            menus[nextDepth].cursor = restoredPlace.cursor;
+        }
     }
     return { *this, false };
 }
@@ -278,7 +324,7 @@ void Ui::text(const char* fmt, ...) {
 void Ui::separator() {
     s32 row = widgetCounts[depth] - menus[depth].scroll;
 
-    if (depth == openDepth && row > 0 && is_next_drawn()) {
+    if (depth == openDepth && !menus[depth].justOpened && row > 0 && row < VISIBLE_ROWS) {
         s32 y = row_y(row) - 2;
         startup_draw_prim_rect(LEFT_X, y, RIGHT_X, y + 1, 255, 255, 255, 96);
     }
@@ -386,7 +432,7 @@ const char* Ui::msg(s32 msgID) {
 void Ui::set_default_focus() {
     Menu& menu = menus[depth];
 
-    if (depth == openDepth && menu.justOpened) {
+    if (depth == openDepth && menu.justOpened && !isRestoring) {
         menu.cursor = widgetCounts[depth] - 1;
         menu.hasDefaultFocus = true;
     }
@@ -417,13 +463,14 @@ bool Ui::update(const char* title, u32 buttons, void (*contents)(Ui& ui)) {
         directionFrames = -0x7FFFFFFF;
         if (openDepth < 0) {
             openDepth = 0;
-            init_menu(0, ROOT_KEY);
+            init_menu(0, ROOT_KEY, 0);
         }
     }
 
     read_buttons(buttons);
     if (is_pressed(BUTTON_B)) {
         sfx_play_sound(SOUND_MENU_BACK);
+        isRestoring = false;
         if (editedDigit >= 0) {
             editedDigit = -1;
         } else {
@@ -458,6 +505,9 @@ bool Ui::update(const char* title, u32 buttons, void (*contents)(Ui& ui)) {
         DebugText::format("%s", title).draw(LEFT_X, TITLE_Y, MSG_PAL_YELLOW);
     }
     contents(*this);
+    if (nextDepth == openDepth) {
+        isRestoring = false;
+    }
 
     finish_menu(menu);
     s32 right = RIGHT_X;

@@ -1,5 +1,6 @@
 #include "dx/boot.h"
 #include "dx/config.h"
+#include "dx/debug/save.h"
 #include "world/entries.h"
 #include "fio.h"
 #include "game_modes.h"
@@ -292,7 +293,11 @@ void dx_quick_save(void) {
     }
     // fio_save_game has just set the game to boot normally
     gSaveGlobals.bootTo = BOOT_TO_RECORD;
+#if DX_DEBUG_MENU
+    dx_debug_save();
+#else
     fio_save_globals();
+#endif
 }
 
 b32 dx_can_quick_save(void) {
@@ -315,8 +320,19 @@ b32 dx_can_quick_save(void) {
 }
 
 void dx_boot_update(void) {
+#if DX_DEBUG_MENU
+    static b32 savedDebugMenu;
+#endif
+
     if (gQuickSaveRequested && dx_can_quick_save()) {
         dx_quick_save();
         gQuickSaveRequested = false;
     }
+#if DX_DEBUG_MENU
+    // the game might restart before a quick save is safe, but the debug menu can be saved at any time
+    if (gQuickSaveRequested && !savedDebugMenu) {
+        dx_debug_save();
+    }
+    savedDebugMenu = gQuickSaveRequested;
+#endif
 }

@@ -7,10 +7,12 @@
 #include "battle/script_module.h"
 #include "dx/boot.h"
 #include "dx/debug/menu.hpp"
+#include "dx/debug/save.h"
 #include "dx/debug/ui.hpp"
 #include "dx/overlay.h"
 #include "nu/nusys.h"
 
+#include <algorithm>
 #include <span>
 #include <string.h>
 
@@ -35,9 +37,8 @@ static struct {
 static s32 PreviewArea = -1;
 static s32 PreviewBattle;
 
-static char LastBattle[BATTLE_REF_MAX];
-// Empty for the battle's default stage.
-static char LastStage[OVL_NAME_MAX];
+static constexpr auto& LastBattle = gDebugSave.battle;
+static constexpr auto& LastStage = gDebugSave.stage;
 
 static bool DiscardFrame;
 
@@ -95,6 +96,7 @@ void dx_debug_begin_battle_with_ref(const char* battle, const char* stage) {
     } else {
         LastStage[0] = '\0';
     }
+    dx_debug_save();
     force_end_battle();
     dx_begin_battle(LastBattle, LastStage[0] == '\0' ? nullptr : LastStage, restarting);
 }
@@ -240,14 +242,49 @@ static void battle_area_menu(Ui& ui, s32 areaIndex) {
     }
 }
 
+static bool overlay_exists(OverlayType type, const char* name) {
+    char other[OVL_NAME_MAX];
+
+    for (s32 i = 0; i < ovl_get_count(type); i++) {
+        if (ovl_get_name(type, i, other) && strcmp(other, name) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/// Whether the last battle can be repeated. It might be from before the mod was changed.
+static bool last_battle_exists() {
+    char areaName[BATTLE_KEY_MAX];
+
+    if (LastBattle[0] == '\0') {
+        return false;
+    }
+    const char* name = split_battle_ref(LastBattle, areaName);
+    if (name == nullptr || !overlay_exists(OVL_BATTLE_AREA, areaName)
+        || (LastStage[0] != '\0' && !overlay_exists(OVL_STAGE, LastStage)))
+    {
+        return false;
+    }
+    LoadedArea area(areaName);
+    return std::ranges::any_of(area.battles(), [name](const Battle& battle) { return strcmp(battle.name, name) == 0; });
+}
+
 void battle_select_menu(Ui& ui) {
+    static bool isOpen;
+    static bool canRepeat;
+
     auto menu = ui.menu("Battle Select");
     if (!menu) {
+        isOpen = false;
         return;
     }
-    if (LastBattle[0] == '\0') {
-        ui.text("No battle to repeat");
-    } else if (ui.button("Repeat %s", LastBattle)) {
+    // Menus are remembered by position, so the list can't change while it's open.
+    if (!isOpen) {
+        isOpen = true;
+        canRepeat = last_battle_exists();
+    }
+    if (canRepeat && ui.button("Repeat %s", LastBattle)) {
         ui.hide();
         dx_debug_begin_battle_with_ref(LastBattle, LastStage[0] == '\0' ? nullptr : LastStage);
     }

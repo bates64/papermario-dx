@@ -50,6 +50,15 @@ s32 DebugText::width() const {
     return get_msg_width((s32) data, MSG_FONT_NORMAL);
 }
 
+u32 DebugText::hash() const {
+    u32 result = 0;
+
+    for (s32 i = 4; data[i] != MSG_CHAR_READ_END; i++) {
+        result = result * 31 + data[i] + 1;
+    }
+    return result;
+}
+
 void DebugText::draw(s32 x, s32 y, s32 color, s32 style) const {
     draw_msg((s32) data, x, y, 255, color, style);
 }

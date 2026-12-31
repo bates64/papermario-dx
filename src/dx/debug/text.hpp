@@ -14,6 +14,7 @@ public:
     DebugText& fit(s32 maxWidth);
 
     s32 width() const;
+    u32 hash() const;
     void draw(s32 x, s32 y, s32 color = MSG_PAL_WHITE, s32 style = 0) const;
 
 private:

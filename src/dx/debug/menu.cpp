@@ -3,6 +3,7 @@
 #include "dx/debug/menu.hpp"
 #include "dx/boot.h"
 #include "dx/debug/evt_test.h"
+#include "dx/debug/save.h"
 #include "dx/debug/ui.hpp"
 #include "fio.h"
 #include "game_modes.h"
@@ -29,7 +30,7 @@ static u32 Buttons;
 static u16 HiddenButtons;
 static u8 StepsSinceUpdate;
 
-static bool Cheats[DEBUG_CHEAT_HIGH_JUMP + 1];
+static constexpr auto& Cheats = gDebugSave.cheats;
 
 static const struct {
     s32 value;
@@ -49,6 +50,28 @@ const char* story_progress_name(s32 value) {
 
 b32 dx_debug_is_cheat_enabled(DebugCheat cheat) {
     return Cheats[cheat];
+}
+
+void dx_debug_load(void) {
+    bool isResuming = fio_load_debug_save() && gSaveGlobals.bootTo == BOOT_TO_RECORD;
+
+    if (!isResuming) {
+        bzero(gDebugSave.cheats, sizeof(gDebugSave.cheats));
+        gDebugSave.collision = { .cullBack = true, .showDisabled = true, .nearFadeDist = 1 };
+        gDebugSave.place.isOpen = false;
+    }
+    if (Cheats[DEBUG_CHEAT_SPEED_MODE]) {
+        gGameStatus.debugEnemyContact = DEBUG_CONTACT_CANT_TOUCH;
+    }
+    DebugUi.restore(gDebugSave.place);
+    if (gDebugSave.place.isOpen) {
+        OpenScreen = Screen::MENU;
+    }
+}
+
+void dx_debug_save(void) {
+    gDebugSave.place = DebugUi.place();
+    fio_save_globals();
 }
 
 static void full_restore() {
