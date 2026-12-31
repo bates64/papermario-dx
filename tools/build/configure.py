@@ -3027,9 +3027,7 @@ if __name__ == "__main__":
         pass
 
     # Generator rule: re-run configure.py when inputs change.
-    argv = list(sys.argv)
-    if "--clean" in argv:
-        argv.remove("--clean")
+    argv = [arg for arg in sys.argv if arg not in ("--clean", "--dump")]
     if "--incremental" not in argv:
         argv.append("--incremental")
     ninja.rule(
