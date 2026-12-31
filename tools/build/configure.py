@@ -657,6 +657,9 @@ def write_ninja_rules(
         "gen_areas",
         description="Generating area/map tables",
         command=f"$python {BUILD_TOOLS}/gen_areas.py $out $src_dir --asset-stack $asset_stack",
+        depfile="$areas_out.d",
+        deps="gcc",
+        restat=True,
     )
 
     ninja.rule(
@@ -2150,10 +2153,14 @@ class Configure:
         gen_areas_stamp.parent.mkdir(parents=True, exist_ok=True)
         write_if_changed(str(gen_areas_stamp), ("\n".join(area_dirs) + "\n").encode("utf-8"))
         build(
-            self.build_path() / "include/world/gAreas.inc.c",
+            [
+                self.build_path() / "include/world/gAreas.inc.c",
+                self.build_path() / "include/dx/debug/maps.inc.c",
+            ],
             [Path(BUILD_TOOLS / "gen_areas.py"), gen_areas_stamp],
             "gen_areas",
             variables={
+                "areas_out": posix(self.build_path() / "include/world/gAreas.inc.c"),
                 "src_dir": "src/world",
                 "asset_stack": ",".join(self.asset_stack),
             },

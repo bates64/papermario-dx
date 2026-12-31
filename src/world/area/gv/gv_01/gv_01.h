@@ -1,7 +1,7 @@
 #pragma once
 
 /// @file gv_01.h
-/// @brief  - Game Over Screen
+/// @brief Game Over - Game Over Screen
 
 #include "common.h"
 #include "message_ids.h"
