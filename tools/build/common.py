@@ -1,6 +1,7 @@
 from functools import lru_cache
 from itertools import zip_longest
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -21,6 +22,11 @@ def star_rod() -> str:
     if found:
         return found
     return "tools\\star-rod.bat" if sys.platform == "win32" else "tools/star-rod.sh"
+
+
+def c_identifier(name: str) -> str:
+    """A name as part of a C identifier, with an underscore for each character one can't have."""
+    return re.sub(r"[^A-Za-z0-9_]", "_", name)
 
 
 def write_if_changed(path: str, data: bytes) -> None:

@@ -12,7 +12,7 @@ sys.path.append(str(Path(__file__).parent.parent))
 sys.path.append(str(Path(__file__).parent.parent.parent / "splat_ext"))
 sys.path.append(str(Path(__file__).parent.parent.parent))
 sys.path.append(str(Path(__file__).parent.parent.parent / "splat"))
-from common import get_asset_path, iter_in_groups, write_if_changed
+from common import c_identifier, get_asset_path, iter_in_groups, write_if_changed
 from sprite_tables import (
     BACK_PALETTE_XML,
     LIST_END_BYTES,
@@ -327,6 +327,14 @@ def player_xml_to_bytes(sprite_xml: ET.Element, asset_stack: Tuple[Path, ...]) -
     return ret
 
 
+def add_define(defines: Dict[str, int], name: str, value: int) -> None:
+    """Adds a define unless there's already one with its name, which it warns about."""
+    if name in defines:
+        print(f"warning: duplicate: {name}")
+        return
+    defines[name] = value
+
+
 def write_player_sprite_header(
     sprite_order: List[str],
     out_file: Path,
@@ -355,22 +363,24 @@ def write_player_sprite_header(
 
         for palette_xml in pal_elems:
             palette_id = int(palette_xml.attrib["id"], 0x10)
-            palette_name = palette_xml.attrib["name"]
-            player_palettes[sprite_name][f"SPR_PAL_{sprite_name}_{palette_name}"] = palette_id
+            palette_name = c_identifier(palette_xml.attrib["name"])
+            add_define(player_palettes[sprite_name], f"SPR_PAL_{sprite_name}_{palette_name}", palette_id)
 
             for anim_id, anim_xml in enumerate(anim_elems):
-                anim_name = anim_xml.attrib["name"]
+                anim_name = c_identifier(anim_xml.attrib["name"])
                 if palette_id > 0:
                     anim_name = f"{palette_name}_{anim_name}"
-                player_anims[sprite_name][f"ANIM_{sprite_name}_{anim_name}"] = (
-                    (sprite_id << 16) | (palette_id << 8) | anim_id
+                add_define(
+                    player_anims[sprite_name],
+                    f"ANIM_{sprite_name}_{anim_name}",
+                    (sprite_id << 16) | (palette_id << 8) | anim_id,
                 )
 
         max_size = 0
         for raster_xml in img_elems:
             raster_id = int(raster_xml.attrib["id"], 0x10)
-            raster_name = raster_xml.attrib["name"]
-            player_rasters[sprite_name][f"SPR_IMG_{sprite_name}_{raster_name}"] = raster_id
+            raster_name = c_identifier(raster_xml.attrib["name"])
+            add_define(player_rasters[sprite_name], f"SPR_IMG_{sprite_name}_{raster_name}", raster_id)
 
             raster = RASTER_CACHE[raster_xml.attrib["src"][:-4]]
             if max_size < raster.size:
