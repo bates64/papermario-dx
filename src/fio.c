@@ -242,6 +242,9 @@ b32 fio_load_game(s32 saveSlot) {
     gGameStatusPtr->saveSlot = saveSlot;
 
     fio_fetch_saved_file_info();
+    if (LogicalSaveInfo[saveSlot].slot == -1) {
+        return false;
+    }
     fio_read_flash(LogicalSaveInfo[saveSlot].slot, &gCurrentSaveFile, MAX(sizeof(VanillaSaveData), sizeof(SaveData)));
 
     if (strcmp(gCurrentSaveFile.magicString, MagicSaveString) == 0) {
